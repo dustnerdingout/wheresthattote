@@ -5,11 +5,13 @@ import { COLORS, TYPES, type Bin } from '../lib/types'
 type Props = {
   bin?: Bin
   submitLabel: string
-  onSubmit: (input: BinInput) => void
+  onSubmit: (input: BinInput, then?: 'print') => void
   onCancel?: () => void
+  /** Lets a button outside the form submit it, e.g. Print label in the New bin sheet. */
+  id?: string
 }
 
-export function BinForm({ bin, submitLabel, onSubmit, onCancel }: Props) {
+export function BinForm({ bin, submitLabel, onSubmit, onCancel, id }: Props) {
   const { bins } = useStore()
   const [name, setName] = useState(bin?.name ?? '')
   const [type, setType] = useState(bin?.type ?? 'Bin')
@@ -21,11 +23,12 @@ export function BinForm({ bin, submitLabel, onSubmit, onCancel }: Props) {
   function submit(e: FormEvent) {
     e.preventDefault()
     if (!name.trim()) return
-    onSubmit({ name: name.trim(), type, location: location.trim(), color, notes: notes.trim() })
+    const by = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
+    onSubmit({ name: name.trim(), type, location: location.trim(), color, notes: notes.trim() }, by?.value === 'print' ? 'print' : undefined)
   }
 
   return (
-    <form onSubmit={submit} className="form">
+    <form id={id} onSubmit={submit} className="form">
       <label className="field">
         <span>Name</span>
         <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} placeholder="Holiday decor" autoComplete="off" />

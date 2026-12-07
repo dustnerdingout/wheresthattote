@@ -41,10 +41,11 @@ export function Home() {
     return [...m.entries()].sort(([a], [b]) => (a === NO_LOC ? 1 : b === NO_LOC ? -1 : a.localeCompare(b)))
   }, [bins])
 
-  async function create(input: Parameters<typeof createBin>[0]) {
+  async function create(input: Parameters<typeof createBin>[0], then?: 'print') {
     const bin = await createBin(input)
     setAdding(false)
-    navigate(`/b/${bin.code}`, { state: { scanned: true, created: true } })
+    if (then === 'print') navigate(`/labels?bins=${bin.id}`)
+    else navigate(`/b/${bin.code}`, { state: { scanned: true, created: true } })
   }
 
   const term = q.trim()
@@ -98,7 +99,7 @@ export function Home() {
       {adding && (
         <Sheet title="New bin" onClose={() => setAdding(false)}>
           <NewCode code={nextCode()} />
-          <BinForm submitLabel="Create and add items" onSubmit={create} onCancel={() => setAdding(false)} />
+          <BinForm id="new-bin" submitLabel="Create and add items" onSubmit={create} onCancel={() => setAdding(false)} />
         </Sheet>
       )}
     </div>
@@ -186,10 +187,11 @@ function NewCode({ code }: { code: string }) {
   return (
     <div className="new-code">
       <div className="qr-tile"><Qr text={binUrl(code)} label={`QR label for ${code}`} /></div>
-      <div>
+      <div className="new-code-body">
         <span className="chip">{code}</span>
-        <p className="muted small">Its label is ready. Print it anytime.</p>
+        <p className="muted small">Its label is ready.</p>
       </div>
+      <button form="new-bin" name="then" value="print" className="btn small-btn"><Icon name="print" size={18} />Print label</button>
     </div>
   )
 }
