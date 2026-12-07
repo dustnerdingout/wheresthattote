@@ -1,4 +1,4 @@
-/* Calm Home tokens. See CLAUDE.md > Design. */
+/* Calm Home tokens with the logo's orange as the one accent. See CLAUDE.md > Design. */
 :root {
   color-scheme: light dark;
   --bg: #F4F2ED;
@@ -8,14 +8,14 @@
   --line-strong: #CFC9BE;
   --ink: #23221F;
   --mute: #6B675F;
-  --accent: #3F6B57;
-  --accent-press: #2E5242;
+  --accent: #BD4301;
+  --accent-press: #963500;
   --on-accent: #FFFFFF;
-  --accent-soft: #E3ECE6;
-  --on-accent-soft: #2E5242;
+  --accent-soft: #FCEADF;
+  --on-accent-soft: #8F3200;
   --danger: #B2403A;
   --danger-soft: #F7E6E3;
-  --mark: #F2E3B3;
+  --mark: #FFD9C2;
   --r: 14px;
   --r-lg: 16px;
   --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
@@ -29,14 +29,14 @@
     --line-strong: #4A463F;
     --ink: #EEEBE5;
     --mute: #A8A398;
-    --accent: #8DBFA4;
-    --accent-press: #A6D2BA;
-    --on-accent: #10201A;
-    --accent-soft: #22332A;
-    --on-accent-soft: #B4DAC5;
+    --accent: #FF8A4C;
+    --accent-press: #FFA36F;
+    --on-accent: #2A1206;
+    --accent-soft: #3A2216;
+    --on-accent-soft: #FFC4A3;
     --danger: #F08C84;
     --danger-soft: #3A2220;
-    --mark: #5A4A1E;
+    --mark: #5C2E14;
   }
 }
 

@@ -48,9 +48,9 @@ Prototype parts to replace:
 
 ## Design: Calm Home (decided)
 
-Reference mockups: https://claude.ai/artifact/DaLfuY8Wb5efs7FSyRzfjv (Home, Bin page after scan, Scanner).
+Reference mockups: https://claude.ai/artifact/DaLfuY8Wb5efs7FSyRzfjv (Home, Bin page after scan, Scanner). Layout still applies; they predate the rename and still show sage and the old name.
 
-Feel: calm, adult, uncluttered, like Muji or Things 3. One accent, used only for actions.
+Feel: calm, adult, uncluttered, like Muji or Things 3. One accent, the logo's orange, used only for actions and highlights.
 
 | Token | Light |
 |---|---|
@@ -59,18 +59,19 @@ Feel: calm, adult, uncluttered, like Muji or Things 3. One accent, used only for
 | Line | `#E4E0D8` (dividers inside cards `#EFECE6`) |
 | Ink | `#23221F` |
 | Muted text | `#6B675F` |
-| Accent (sage) | `#3F6B57`, hover/pressed `#2E5242` |
-| Accent soft | `#E3ECE6` (code chips, success banner) |
+| Accent (orange, from logo `#E65101`, deepened for 4.5:1 with white text) | `#BD4301`, pressed `#963500` |
+| Accent soft | `#FCEADF`, text on it `#8F3200` (code chips, success banner) |
+| Search highlight | `#FFD9C2` |
 | Scanner dark | `#2A2926` |
 | Bin dots | `#C9A24A` `#C0805F` `#6A86A8` `#6F9A82` `#9A7AA0` `#8A857C` |
 
-Dark mode: derive matching tokens (warm near black background, slightly lighter cards, same sage brightened for contrast). Every text color must pass 4.5:1.
+Dark mode: warm near black background `#161513`, cards `#211F1C`, accent `#FF8A4C` with dark text `#2A1206`, soft `#3A2216` / `#FFC4A3`. Every text color must pass 4.5:1.
 
 - Logo: open tote with "where's that tote" lettering, black plus orange. Master file `brand/wheres-that-tote.png` (transparent; original upload `brand/wheres-that-tote-original.webp`). App copies: `public/logo-sm.webp` (header, label footer), `public/logo.webp` (empty state), icons in `public/icons`, `public/favicon.png`. `src/components/Logo.tsx`. In dark mode a white drop-shadow outline makes it a sticker. Never recolor or redraw it. Old Storage Kept assets are in `brand/archive/`.
 - Type: **DM Sans** for everything (400/500/600/700). **JetBrains Mono** only for bin codes (WT-002).
 - Radius: 14px inputs and buttons, 16px cards and lists. No heavy shadows.
 - Bins show as rows in white list cards, grouped by location: color dot, name, peek of items, mono code.
-- Primary action "Scan to add" is a full width sage button pinned to the bottom on Home.
+- Primary action "Scan to add" is a full width orange button pinned to the bottom on Home.
 - Touch targets at least 44px. Icons are simple stroke SVGs, never emoji.
 
 ## Data model (local)

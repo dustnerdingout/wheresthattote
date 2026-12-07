@@ -142,7 +142,7 @@ function Results({ q, bins, items }: { q: string; bins: Bin[]; items: Item[] }) 
 
   return (
     <section className="group">
-      <div className="group-head"><h2>{plural(total, 'match')}</h2></div>
+      <div className="group-head"><h2>{`${total} ${total === 1 ? 'match' : 'matches'}`}</h2></div>
       <div className="list">
         {itemHits.map((i) => {
           const b = byId.get(i.binId)!
