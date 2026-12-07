@@ -8,8 +8,8 @@ export type Backup = { bins: Bin[]; items: Item[]; lastCode: number }
 const today = () => new Date().toISOString().slice(0, 10)
 
 export function backupFile(data: Backup): File {
-  const json = JSON.stringify({ app: 'storage-kept', version: 1, exportedAt: new Date().toISOString(), ...data }, null, 2)
-  return new File([json], `Storage Kept backup ${today()}.json`, { type: 'application/json' })
+  const json = JSON.stringify({ app: 'wheres-that-tote', version: 1, exportedAt: new Date().toISOString(), ...data }, null, 2)
+  return new File([json], `Where's That Tote backup ${today()}.json`, { type: 'application/json' })
 }
 
 /** Spreadsheet friendly export. Cells that start like a formula are neutralized. */
@@ -25,7 +25,7 @@ export function csvFile(bins: Bin[], items: Item[]): File {
     if (!its.length) rows.push([b.code, b.name, b.type, b.location, '', '', ''])
     for (const i of its) rows.push([b.code, b.name, b.type, b.location, i.name, String(i.qty), i.note])
   }
-  return new File(['﻿' + rows.map((r) => r.map(cell).join(',')).join('\r\n')], `Storage Kept inventory ${today()}.csv`, { type: 'text/csv' })
+  return new File(['﻿' + rows.map((r) => r.map(cell).join(',')).join('\r\n')], `Where's That Tote inventory ${today()}.csv`, { type: 'text/csv' })
 }
 
 /**
@@ -61,11 +61,12 @@ export async function readBackup(file: File): Promise<Backup> {
   try {
     raw = JSON.parse(await file.text())
   } catch {
-    throw new Error("That file isn't a Storage Kept backup.")
+    throw new Error("That file isn't a Where's That Tote backup.")
   }
   const r = raw as { app?: string; bins?: unknown; items?: unknown; lastCode?: unknown }
-  if (!r || r.app !== 'storage-kept' || !Array.isArray(r.bins) || !Array.isArray(r.items))
-    throw new Error("That file isn't a Storage Kept backup.")
+  // 'storage-kept' backups were made before the rename.
+  if (!r || (r.app !== 'wheres-that-tote' && r.app !== 'storage-kept') || !Array.isArray(r.bins) || !Array.isArray(r.items))
+    throw new Error("That file isn't a Where's That Tote backup.")
 
   const bins: Bin[] = []
   const idMap = new Map<string, string>()

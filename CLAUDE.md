@@ -1,4 +1,6 @@
-# Storage Kept
+# Where's That Tote
+
+(Formerly "Storage Kept", renamed before launch. Home screen name "That Tote". The IndexedDB name `storage-kept`, old `SK-` codes and `storage-kept` backups are still read for compatibility; SK codes are converted to WT on load.)
 
 A public web app for finding stuff. People create storage spots (bins, totes, shelves, drawers, cabinets, closets), list what's inside, print QR labels, and scan a label to open that spot. Search finds any item across every spot.
 
@@ -14,9 +16,9 @@ A public web app for finding stuff. People create storage spots (bins, totes, sh
 ## Scan first adding (decided)
 
 - Adding items **requires scanning the bin's QR label** with the in-app scanner. Scan opens that bin with the add box focused.
-- Fallback: "Type the code" (e.g. SK-004) for no camera or a damaged label.
+- Fallback: "Type the code" (e.g. WT-004) for no camera or a damaged label.
 - Editing existing items (qty, notes, move, delete) does **not** require a scan.
-- **Blank labels:** print a sheet of unassigned codes (SK-001 to SK-010), stick them on, and scanning an unused code starts "New bin" with that code. Creating a bin in app first, then printing its label, also works.
+- **Blank labels:** print a sheet of unassigned codes (WT-001 to WT-010), stick them on, and scanning an unused code starts "New bin" with that code. Creating a bin in app first, then printing its label, also works.
 - Scanning a label with the phone's normal camera opens `/b/<code>` in the browser, same as before.
 - In-app scanner needs a JS QR library (iOS has no BarcodeDetector), camera permission, and https.
 
@@ -64,8 +66,8 @@ Feel: calm, adult, uncluttered, like Muji or Things 3. One accent, used only for
 
 Dark mode: derive matching tokens (warm near black background, slightly lighter cards, same sage brightened for contrast). Every text color must pass 4.5:1.
 
-- Logo: box icon with QR squares plus the wordmark "Storage Kept". Originals in `brand/logo-original-*.webp`. Vector icon in `brand/icon.svg`, React version `src/components/Logo.tsx` (uses currentColor: ink on light, light ink on dark). Wordmark is live text in DM Sans 700. Never recolor the logo sage; it stays ink.
-- Type: **DM Sans** for everything (400/500/600/700). **JetBrains Mono** only for bin codes (SK-002).
+- Logo: open tote with "where's that tote" lettering, black plus orange. Master file `brand/wheres-that-tote.png` (transparent; original upload `brand/wheres-that-tote-original.webp`). App copies: `public/logo-sm.webp` (header, label footer), `public/logo.webp` (empty state), icons in `public/icons`, `public/favicon.png`. `src/components/Logo.tsx`. In dark mode a white drop-shadow outline makes it a sticker. Never recolor or redraw it. Old Storage Kept assets are in `brand/archive/`.
+- Type: **DM Sans** for everything (400/500/600/700). **JetBrains Mono** only for bin codes (WT-002).
 - Radius: 14px inputs and buttons, 16px cards and lists. No heavy shadows.
 - Bins show as rows in white list cards, grouped by location: color dot, name, peek of items, mono code.
 - Primary action "Scan to add" is a full width sage button pinned to the bottom on Home.
@@ -74,7 +76,7 @@ Dark mode: derive matching tokens (warm near black background, slightly lighter 
 ## Data model (local)
 
 ```
-bins   id, code (SK-001, unique), name, type, location, color, notes, created_at, updated_at
+bins   id, code (WT-001, unique), name, type, location, color, notes, created_at, updated_at
 items  id, bin_id, name, qty (int >= 1), note, created_at, updated_at
 meta   lastCode (highest code handed out, incl. printed blanks), lastBackupAt, installDismissedAt
 ```

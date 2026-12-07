@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { db } from './db'
 import { newId } from './ids'
-import { codeNumber } from './codes'
+import { codeNumber, formatCode, normalizeCode } from './codes'
 import { COLORS, type Bin, type Item } from './types'
 
 export type State = {
@@ -36,7 +36,7 @@ export const getState = () => state
 export async function load() {
   try {
     const d = await db()
-    const [bins, items, lastCode, lastBackupAt, installDismissedAt] = await Promise.all([
+    const [rawBins, items, lastCode, lastBackupAt, installDismissedAt] = await Promise.all([
       d.getAll('bins'),
       d.getAll('items'),
       d.get('meta', 'lastCode'),
@@ -44,6 +44,13 @@ export async function load() {
       d.get('meta', 'installDismissedAt'),
     ])
     const num = (v: unknown) => (typeof v === 'number' ? v : null)
+    // Codes used to be SK-001. Rename any old ones to WT-001 once.
+    const bins = rawBins.map((b) => (b.code.startsWith('SK-') ? { ...b, code: normalizeCode(b.code) ?? b.code } : b))
+    const renamed = bins.filter((b, i) => b !== rawBins[i])
+    if (renamed.length) {
+      const tx = d.transaction('bins', 'readwrite')
+      await Promise.all([...renamed.map((b) => tx.store.put(b)), tx.done])
+    }
     set({
       ready: true, bins, items,
       lastCode: num(lastCode) ?? 0,
@@ -52,7 +59,7 @@ export async function load() {
     })
     if (bins.length) protectStorage()
   } catch {
-    set({ ready: true, error: "This browser won't let Storage Kept save data. Private browsing can cause this." })
+    set({ ready: true, error: "This browser won't let Where's That Tote save data. Private browsing can cause this." })
   }
 }
 
@@ -103,7 +110,7 @@ function highestCode() {
 }
 
 export function nextCode() {
-  return 'SK-' + String(highestCode() + 1).padStart(3, '0')
+  return formatCode(highestCode() + 1)
 }
 
 async function bumpLastCode(code: string) {
@@ -116,7 +123,7 @@ async function bumpLastCode(code: string) {
 
 /** Mark codes up to and including this number as handed out (blank labels printed). */
 export async function reserveThrough(n: number) {
-  await bumpLastCode('SK-' + String(n).padStart(3, '0'))
+  await bumpLastCode(formatCode(n))
 }
 
 export const highestCodeNumber = highestCode

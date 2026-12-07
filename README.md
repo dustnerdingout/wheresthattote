@@ -1,4 +1,4 @@
-# Storage Kept
+# Where's That Tote
 
 Label your bins, list what's inside, scan to find it. No accounts: everything is saved on your own device.
 

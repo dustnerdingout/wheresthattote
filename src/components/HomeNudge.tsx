@@ -25,7 +25,7 @@ export function HomeNudge() {
       <div className="nudge">
         <span className="menu-icon"><Icon name="phone" /></span>
         <div className="nudge-body">
-          <b>Install Storage Kept</b>
+          <b>Install Where's That Tote</b>
           <p>{kind === 'ios'
             ? 'iPhone can clear saved data from sites you haven’t opened in a while. Adding it to your home screen keeps your bins safe.'
             : 'Opens in one tap, works offline, and keeps your bins safe on this device.'}</p>

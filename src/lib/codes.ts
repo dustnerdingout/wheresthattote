@@ -1,14 +1,19 @@
-/** Bin codes look like SK-001. Users may type "4", "sk4" or "SK-004". */
+export const formatCode = (n: number) => 'WT-' + String(n).padStart(3, '0')
+
+/**
+ * Bin codes look like WT-001. Users may type "4", "wt4" or "WT-004".
+ * Old "SK-004" codes (from before the rename) are read as WT-004.
+ */
 export function normalizeCode(input: string): string | null {
-  const m = input.trim().toUpperCase().match(/^(?:SK)?[\s-]*0*(\d{1,6})$/)
+  const m = input.trim().toUpperCase().match(/^(?:WT|SK)?[\s-]*0*(\d{1,6})$/)
   if (!m) return null
   const n = parseInt(m[1], 10)
   if (!n) return null
-  return 'SK-' + String(n).padStart(3, '0')
+  return formatCode(n)
 }
 
 export function codeNumber(code: string): number {
-  const m = code.match(/^SK-(\d+)$/)
+  const m = code.match(/^(?:WT|SK)-(\d+)$/)
   return m ? parseInt(m[1], 10) : 0
 }
 

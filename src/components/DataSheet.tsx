@@ -101,7 +101,7 @@ export function DataSheet({ onClose }: { onClose: () => void }) {
         <div className="list menu">
           <a className="menu-row" href={tipUrl} target="_blank" rel="noopener noreferrer">
             <span className="menu-icon"><Icon name="heart" /></span>
-            <span className="row-main"><b>Support Storage Kept</b><small>It's free with no ads. A tip keeps it that way.</small></span>
+            <span className="row-main"><b>Support Where's That Tote</b><small>It's free with no ads. A tip keeps it that way.</small></span>
           </a>
         </div>
       )}

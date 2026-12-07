@@ -40,7 +40,7 @@ export function BinPage() {
     return (
       <div className="page">
         <BackLink />
-        <div className="empty small"><h2>That's not a Storage Kept label</h2><p>Bin codes look like SK-004.</p></div>
+        <div className="empty small"><h2>That's not one of our labels</h2><p>Codes look like WT-004.</p></div>
       </div>
     )
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
-import { Logo, LogoIcon } from '../components/Logo'
+import { Logo, LogoMark } from '../components/Logo'
 import { Highlight } from '../components/Highlight'
 import { Sheet } from '../components/Sheet'
 import { BinForm } from '../components/BinForm'
@@ -175,7 +175,7 @@ function Results({ q, bins, items }: { q: string; bins: Bin[]; items: Item[] }) 
 function Empty({ onAdd }: { onAdd: () => void }) {
   return (
     <div className="empty">
-      <span className="empty-icon"><LogoIcon size={64} /></span>
+      <LogoMark />
       <h1>Label it once.<br />Find it forever.</h1>
       <p>Print a sheet of labels and stick them on your bins. Scan one to name it and list what's inside. Later, scan it again or just search.</p>
       <div className="stack">

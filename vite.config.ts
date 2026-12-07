@@ -10,10 +10,10 @@ export default defineConfig({
     ...(process.env.HTTPS === '1' ? [basicSsl()] : []),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: ['favicon.png', 'logo-sm.webp', 'logo.webp', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Storage Kept',
-        short_name: 'Storage Kept',
+        name: "Where's That Tote",
+        short_name: 'That Tote',
         description: 'Label your bins, list what’s inside, scan to find it.',
         start_url: '/',
         scope: '/',

@@ -1,5 +1,4 @@
 import { Qr } from './Qr'
-import { LogoIcon } from './Logo'
 import { binUrl } from '../lib/codes'
 import type { Bin } from '../lib/types'
 
@@ -48,7 +47,7 @@ function Label({ code, bin, size = '4x2' }: LabelData & { size?: LabelSize }) {
             <span className="label-line">Where</span>
           </>
         )}
-        {!small && <span className="label-foot"><LogoIcon size={10} /> Scan to see what's inside</span>}
+        {!small && <span className="label-foot"><img src="/logo-sm.webp" alt="" /> Scan to see what's inside</span>}
       </div>
     </div>
   )

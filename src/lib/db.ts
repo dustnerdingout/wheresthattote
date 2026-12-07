@@ -11,6 +11,7 @@ let dbp: Promise<IDBPDatabase<SKDB>> | null = null
 
 export function db() {
   if (!dbp) {
+    // Database name from before the rename. Keep it so saved data is still found.
     dbp = openDB<SKDB>('storage-kept', 1, {
       upgrade(d) {
         const bins = d.createObjectStore('bins', { keyPath: 'id' })

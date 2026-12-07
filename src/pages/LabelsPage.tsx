@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { formatCode } from '../lib/codes'
 import { Supplies } from '../components/Supplies'
 import { LabelSheet, SingleLabel, type LabelData, type LabelSize } from '../components/LabelSheet'
 import { highestCodeNumber, reserveThrough, sortByCode, useStore } from '../lib/store'
 
 const PER_SHEET = 10
-const code = (n: number) => 'SK-' + String(n).padStart(3, '0')
+const code = formatCode
 const chunk = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n))
 
 export function LabelsPage() {

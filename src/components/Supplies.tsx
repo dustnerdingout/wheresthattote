@@ -13,7 +13,7 @@ export function Supplies() {
           </a>
         ))}
       </div>
-      {hasAffiliate && <p className="hint">As an Amazon Associate, Storage Kept earns from qualifying purchases. It doesn't cost you anything extra.</p>}
+      {hasAffiliate && <p className="hint">As an Amazon Associate, Where's That Tote earns from qualifying purchases. It doesn't cost you anything extra.</p>}
     </section>
   )
 }

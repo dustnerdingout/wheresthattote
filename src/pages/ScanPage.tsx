@@ -34,7 +34,7 @@ export function ScanPage() {
     function found(text: string) {
       const code = codeFromScan(text)
       if (!code) {
-        if (Date.now() - lastMissAt > 2500) { lastMissAt = Date.now(); setMiss("That QR code isn't a Storage Kept label.") }
+        if (Date.now() - lastMissAt > 2500) { lastMissAt = Date.now(); setMiss("That QR code isn't one of our labels.") }
         return false
       }
       stopped = true
@@ -111,7 +111,7 @@ export function ScanPage() {
   function submitCode(e: FormEvent) {
     e.preventDefault()
     const code = normalizeCode(typed)
-    if (!code) return setTypedError('Codes look like SK-004.')
+    if (!code) return setTypedError('Codes look like WT-004.')
     navigate(`/b/${code}`, { replace: true, state: { scanned: true } })
   }
 
@@ -148,7 +148,7 @@ export function ScanPage() {
       <form className="scan-sheet" onSubmit={submitCode}>
         <label htmlFor="code">Label won't scan?</label>
         <div className="add">
-          <input id="code" value={typed} onChange={(e) => { setTyped(e.target.value); setTypedError('') }} placeholder="Type the code, like SK-004" autoComplete="off" autoCapitalize="characters" className="mono" />
+          <input id="code" value={typed} onChange={(e) => { setTyped(e.target.value); setTypedError('') }} placeholder="Type the code, like WT-004" autoComplete="off" autoCapitalize="characters" className="mono" />
           <button className="btn primary">Open</button>
         </div>
         {typedError && <p className="field-error">{typedError}</p>}
