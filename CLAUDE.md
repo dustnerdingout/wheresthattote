@@ -46,32 +46,34 @@ Prototype parts to replace:
 - Plain CSS with the Design tokens below, light and dark
 - Deploy: Vercel
 
-## Design: Calm Home (decided)
+## Design: flat lists, Todoist feel (decided)
 
-Reference mockups: https://claude.ai/artifact/DaLfuY8Wb5efs7FSyRzfjv (Home, Bin page after scan, Scanner). Layout still applies; they predate the rename and still show sage and the old name.
+Started as "Calm Home" (cards on warm beige). Restyled to cleaner lines: flat white page, thin dividers, no cards, system fonts. Old mockups (https://claude.ai/artifact/DaLfuY8Wb5efs7FSyRzfjv) are outdated for look; flows still apply.
 
-Feel: calm, adult, uncluttered, like Muji or Things 3. One accent, the logo's orange, used only for actions and highlights.
+Feel: calm, plain, native. Like Todoist or Things 3. One accent, the logo's orange, used only for actions and highlights.
 
-| Token | Light |
-|---|---|
-| Background | `#F4F2ED` |
-| Card | `#FFFFFF` |
-| Line | `#E4E0D8` (dividers inside cards `#EFECE6`) |
-| Ink | `#23221F` |
-| Muted text | `#6B675F` |
-| Accent (orange, from logo `#E65101`, deepened for 4.5:1 with white text) | `#BD4301`, pressed `#963500` |
-| Accent soft | `#FCEADF`, text on it `#8F3200` (code chips, success banner) |
-| Search highlight | `#FFD9C2` |
-| Scanner dark | `#2A2926` |
-| Bin dots | `#C9A24A` `#C0805F` `#6A86A8` `#6F9A82` `#9A7AA0` `#8A857C` |
+| Token | Light | Dark |
+|---|---|---|
+| Background | `#FFFFFF` | `#1E1D1B` |
+| Fill (search, segmented, qty box) | `#F5F4F1` | `#2A2926` |
+| Line / soft divider | `#E8E6E1` / `#F0EEEA` | `#34322E` / `#2B2926` |
+| Ink / muted | `#202020` / `#6B6964` | `#ECEAE6` / `#A29E96` |
+| Accent (from logo `#E65101`, 4.5:1) | `#BD4301`, pressed `#963500`, white text | `#FF8A4C`, text `#2A1206` |
+| Accent soft | `#FCEADF`, text `#8F3200` | `#3A2216` / `#FFC4A3` |
+| Search highlight | `#FFD9C2` | `#5C2E14` |
+| Scanner dark | `#2A2926` | same |
+| Bin dots | `#C9A24A` `#C0805F` `#6A86A8` `#6F9A82` `#9A7AA0` `#8A857C` | same |
 
-Dark mode: warm near black background `#161513`, cards `#211F1C`, accent `#FF8A4C` with dark text `#2A1206`, soft `#3A2216` / `#FFC4A3`. Every text color must pass 4.5:1.
+Every text color must pass 4.5:1.
 
 - Logo: open tote with "where's that tote" lettering, black plus orange. Master file `brand/wheres-that-tote.png` (transparent; original upload `brand/wheres-that-tote-original.webp`). App copies: `public/logo-sm.webp` (header, label footer), `public/logo.webp` (empty state), icons in `public/icons`, `public/favicon.png`. `src/components/Logo.tsx`. In dark mode a white drop-shadow outline makes it a sticker. Never recolor or redraw it. Old Storage Kept assets are in `brand/archive/`.
-- Type: **DM Sans** for everything (400/500/600/700). **JetBrains Mono** only for bin codes (WT-002).
-- Radius: 14px inputs and buttons, 16px cards and lists. No heavy shadows.
-- Bins show as rows in white list cards, grouped by location: color dot, name, peek of items, mono code.
-- Primary action "Scan to add" is a full width orange button pinned to the bottom on Home.
+- Type: the device's system font (San Francisco on iPhone, Roboto on Android). System mono only for bin codes (WT-002). No web fonts.
+- Radius: 8px buttons and inputs, 12px sheet tops. No cards, almost no shadows (only the floating button and toast).
+- Page title is a bold plain heading ("All storage") with one gray stats line under it. No greetings.
+- Lists are flat rows separated by thin lines, grouped under bold section headers with a line under them: color dot, name, peek of items, mono code.
+- Add rows look like Todoist's "+ Add task": orange plus, gray text.
+- Primary action "Scan to add" is a floating orange pill at bottom right on Home. Print is an icon in the header.
+- Menus use plain gray stroke icons, no tinted tiles.
 - Touch targets at least 44px. Icons are simple stroke SVGs, never emoji.
 
 ## Data model (local)

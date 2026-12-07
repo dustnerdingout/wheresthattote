@@ -92,11 +92,11 @@ export function BinPage() {
 
       {canAdd ? (
         <>
-          <p className="banner ok"><Icon name="check" size={18} />{nav?.created ? 'Bin created. Add what’s inside.' : 'Scanned. Add as many items as you like.'}</p>
+          <p className="scanned"><Icon name="check" size={16} />{nav?.created ? 'Bin created. Add what’s inside.' : 'Scanned. Add as many items as you like.'}</p>
           <AddItem key={bin.id} binId={bin.id} />
         </>
       ) : (
-        <Link to="/scan" className="btn big wide"><Icon name="scan" />Scan this label to add items</Link>
+        <Link to="/scan" className="add-row boxed"><Icon name="scan" size={18} />Scan this label to add items</Link>
       )}
 
       <div className="group-head">
@@ -168,7 +168,7 @@ function AddItem({ binId }: { binId: string }) {
     <form className="add" onSubmit={submit}>
       <input ref={ref} value={name} onChange={(e) => setName(e.target.value)} placeholder="Add an item" aria-label="Item name" maxLength={80} autoComplete="off" enterKeyHint="done" />
       <input type="number" min={1} inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} aria-label="Quantity" />
-      <button className="btn primary">Add</button>
+      <button className="btn primary small-btn">Add</button>
     </form>
   )
 }

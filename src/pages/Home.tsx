@@ -13,11 +13,6 @@ import type { Bin, Item } from '../lib/types'
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
 const NO_LOC = 'No location'
 
-function greeting() {
-  const h = new Date().getHours()
-  return h < 12 ? 'Good morning.' : h < 18 ? 'Good afternoon.' : 'Good evening.'
-}
-
 export function Home() {
   const { ready, bins, items, error } = useStore()
   const [q, setQ] = useState('')
@@ -56,7 +51,10 @@ export function Home() {
     <div className="page home">
       <header className="home-top">
         <Logo />
-        <button className="icon-btn" aria-label="Your data: backup, restore, install" onClick={() => setDataOpen(true)}><Icon name="menu" /></button>
+        <div className="top-actions">
+          {bins.length > 0 && <Link to="/labels" className="icon-btn" aria-label="Print labels"><Icon name="print" /></Link>}
+          <button className="icon-btn" aria-label="Your data: backup, restore, install" onClick={() => setDataOpen(true)}><Icon name="menu" /></button>
+        </div>
       </header>
 
       {error && <p className="banner warn">{error}</p>}
@@ -65,7 +63,8 @@ export function Home() {
         <Empty onAdd={() => setAdding(true)} />
       ) : (
         <>
-          <h1 className="hello">{greeting()}<br /><span>What are you looking for?</span></h1>
+          <h1 className="page-title">All storage</h1>
+          <p className="subtitle">{plural(bins.length, 'spot')} · {plural(items.length, 'item')} · {plural(groups.length, 'place')}</p>
           <label className="search">
             <Icon name="search" size={18} />
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Where did I put the..." aria-label="Search everything" autoComplete="off" />
@@ -77,29 +76,21 @@ export function Home() {
             <Results q={term} bins={bins} items={items} />
           ) : (
             <>
-              <div className="stats">
-                <div><b>{bins.length}</b><span>{bins.length === 1 ? 'spot' : 'spots'}</span></div>
-                <div><b>{items.length}</b><span>{items.length === 1 ? 'item' : 'items'}</span></div>
-                <div><b>{groups.length}</b><span>{groups.length === 1 ? 'place' : 'places'}</span></div>
-              </div>
               {groups.map(([loc, list]) => (
                 <section key={loc} className="group">
-                  <div className="group-head"><h2>{loc}</h2><span>{plural(list.length, 'spot')}</span></div>
+                  <div className="group-head"><h2>{loc}</h2><span>{list.length}</span></div>
                   <div className="list">
                     {list.map((b) => <BinRow key={b.id} bin={b} items={byBin.get(b.id) ?? []} />)}
                   </div>
                 </section>
               ))}
-              <button className="text-btn" onClick={() => setAdding(true)}><Icon name="plus" size={18} />New bin without a label</button>
+              <button className="add-row" onClick={() => setAdding(true)}><Icon name="plus" size={18} />New bin without a label</button>
             </>
           )}
         </>
       )}
 
-      {bins.length > 0 && <div className="dock">
-        <Link to="/scan" className="btn primary big grow"><Icon name="scan" />Scan to add</Link>
-        <Link to="/labels" className="btn big square" aria-label="Print labels"><Icon name="print" /></Link>
-      </div>}
+      {bins.length > 0 && <Link to="/scan" className="fab"><Icon name="scan" />Scan to add</Link>}
 
       {dataOpen && <DataSheet onClose={() => setDataOpen(false)} />}
       {adding && (
