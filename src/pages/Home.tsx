@@ -7,7 +7,7 @@ import { Sheet } from '../components/Sheet'
 import { BinForm } from '../components/BinForm'
 import { DataSheet } from '../components/DataSheet'
 import { HomeNudge } from '../components/HomeNudge'
-import { createBin, loadSample, sortByCode, useStore } from '../lib/store'
+import { createBin, loadSample, nextCode, sortByCode, useStore } from '../lib/store'
 import type { Bin, Item } from '../lib/types'
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
@@ -84,7 +84,7 @@ export function Home() {
                   </div>
                 </section>
               ))}
-              <button className="add-row" onClick={() => setAdding(true)}><Icon name="plus" size={18} />New bin without a label</button>
+              <button className="add-row" onClick={() => setAdding(true)}><Icon name="plus" size={18} />Add a bin, print its label later</button>
             </>
           )}
         </>
@@ -95,6 +95,7 @@ export function Home() {
       {dataOpen && <DataSheet onClose={() => setDataOpen(false)} />}
       {adding && (
         <Sheet title="New bin" onClose={() => setAdding(false)}>
+          <p className="small-gap muted">It gets code <span className="mono">{nextCode()}</span>. Print its label anytime from the bin page.</p>
           <BinForm submitLabel="Create and add items" onSubmit={create} onCancel={() => setAdding(false)} />
         </Sheet>
       )}
@@ -172,7 +173,7 @@ function Empty({ onAdd }: { onAdd: () => void }) {
       <div className="stack">
         <Link to="/labels" className="btn primary big"><Icon name="print" />Print your first labels</Link>
         <Link to="/scan" className="btn big"><Icon name="scan" />I have labels, scan one</Link>
-        <button className="text-btn center" onClick={onAdd}>Add a bin without a label</button>
+        <button className="text-btn center" onClick={onAdd}>Add a bin, print its label later</button>
         <button className="text-btn center" onClick={() => loadSample()}>Try it with sample bins</button>
       </div>
     </div>
