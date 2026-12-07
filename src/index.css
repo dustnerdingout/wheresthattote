@@ -381,3 +381,6 @@ button.menu-row:disabled { opacity: .45; cursor: default; }
 /* ---------- supplies, tip ---------- */
 .supplies { margin-top: 8px; }
 .row-arrow { color: var(--mute); flex: none; display: flex; }
+.new-code { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.new-code .chip { font-size: 15px; color: var(--ink); }
+.new-code p { margin-top: 2px; }

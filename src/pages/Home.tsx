@@ -4,6 +4,8 @@ import { Icon } from '../components/Icon'
 import { Logo, LogoMark } from '../components/Logo'
 import { Highlight } from '../components/Highlight'
 import { Sheet } from '../components/Sheet'
+import { Qr } from '../components/Qr'
+import { binUrl } from '../lib/codes'
 import { BinForm } from '../components/BinForm'
 import { DataSheet } from '../components/DataSheet'
 import { HomeNudge } from '../components/HomeNudge'
@@ -84,7 +86,7 @@ export function Home() {
                   </div>
                 </section>
               ))}
-              <button className="add-row" onClick={() => setAdding(true)}><Icon name="plus" size={18} />Add a bin, print its label later</button>
+              <button className="add-row" onClick={() => setAdding(true)}><Icon name="plus" size={18} />Add a bin</button>
             </>
           )}
         </>
@@ -95,7 +97,7 @@ export function Home() {
       {dataOpen && <DataSheet onClose={() => setDataOpen(false)} />}
       {adding && (
         <Sheet title="New bin" onClose={() => setAdding(false)}>
-          <p className="small-gap muted">It gets code <span className="mono">{nextCode()}</span>. Print its label anytime from the bin page.</p>
+          <NewCode code={nextCode()} />
           <BinForm submitLabel="Create and add items" onSubmit={create} onCancel={() => setAdding(false)} />
         </Sheet>
       )}
@@ -173,8 +175,20 @@ function Empty({ onAdd }: { onAdd: () => void }) {
       <div className="stack">
         <Link to="/labels" className="btn primary big"><Icon name="print" />Print your first labels</Link>
         <Link to="/scan" className="btn big"><Icon name="scan" />I have labels, scan one</Link>
-        <button className="text-btn center" onClick={onAdd}>Add a bin, print its label later</button>
+        <button className="text-btn center" onClick={onAdd}>Add a bin</button>
         <button className="text-btn center" onClick={() => loadSample()}>Try it with sample bins</button>
+      </div>
+    </div>
+  )
+}
+
+function NewCode({ code }: { code: string }) {
+  return (
+    <div className="new-code">
+      <div className="qr-tile"><Qr text={binUrl(code)} label={`QR label for ${code}`} /></div>
+      <div>
+        <span className="chip">{code}</span>
+        <p className="muted small">Its label is ready. Print it anytime.</p>
       </div>
     </div>
   )
