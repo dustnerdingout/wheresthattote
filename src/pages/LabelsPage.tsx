@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
+import { Supplies } from '../components/Supplies'
 import { LabelSheet, SingleLabel, type LabelData, type LabelSize } from '../components/LabelSheet'
 import { highestCodeNumber, reserveThrough, sortByCode, useStore } from '../lib/store'
 
@@ -158,6 +159,8 @@ export function LabelsPage() {
             : labels.slice(0, 12).map((l) => <Preview key={l.code} w={size === '4x2' ? 384 : 192} h={size === '4x2' ? 192 : 96} max={size === '4x2' ? 384 : 260}><SingleLabel label={l} size={size} /></Preview>)}
           {format === 'printer' && labels.length > 12 && <p className="muted small">And {labels.length - 12} more.</p>}
         </div>
+
+        <Supplies />
 
         <div className="dock">
           <button className="btn primary big grow" onClick={print} disabled={!labels.length}><Icon name="print" />Print {labels.length === 1 ? "1 label" : labels.length ? `${labels.length} labels` : "labels"}</button>

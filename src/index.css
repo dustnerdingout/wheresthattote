@@ -345,3 +345,9 @@ button.menu-row:disabled { opacity: .45; cursor: default; background: none; }
 .steps li { display: flex; gap: 14px; align-items: flex-start; }
 .step-n { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 14px; display: grid; place-items: center; flex: none; }
 .inline-icon { display: inline-flex; vertical-align: -4px; color: var(--accent); }
+
+/* ---------- supplies, tip ---------- */
+.supplies { margin-top: 8px; }
+.row-arrow { color: var(--mute); flex: none; display: flex; }
+a.menu-row { text-decoration: none; }
+a.menu-row:hover { background: var(--line-soft); }

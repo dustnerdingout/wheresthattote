@@ -16,6 +16,7 @@ const paths: Record<string, string> = {
   shield: 'M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z',
   phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
   menu: 'M4 7h16M4 12h16M4 17h10',
+  heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
 }
 
 export function Icon({ name, size = 20 }: { name: keyof typeof paths | 'more'; size?: number }) {

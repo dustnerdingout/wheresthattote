@@ -7,6 +7,7 @@ import { backupFile, csvFile, readBackup, saveFile, type Backup } from '../lib/b
 import { useInstall } from '../lib/install'
 import { markBackedUp, replaceAll, useStore } from '../lib/store'
 import { ago } from '../lib/time'
+import { tipUrl } from '../lib/links'
 
 export function DataSheet({ onClose }: { onClose: () => void }) {
   const s = useStore()
@@ -96,6 +97,14 @@ export function DataSheet({ onClose }: { onClose: () => void }) {
           <span className="row-main"><b>Export to spreadsheet</b><small>CSV for Excel, Numbers or Google Sheets</small></span>
         </button>
       </div>
+      {tipUrl && (
+        <div className="list menu">
+          <a className="menu-row" href={tipUrl} target="_blank" rel="noopener noreferrer">
+            <span className="menu-icon"><Icon name="heart" /></span>
+            <span className="row-main"><b>Support Storage Kept</b><small>It's free with no ads. A tip keeps it that way.</small></span>
+          </a>
+        </div>
+      )}
       <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => pick(e.target.files?.[0])} />
     </Sheet>
   )
