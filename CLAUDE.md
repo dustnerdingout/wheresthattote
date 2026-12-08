@@ -105,7 +105,8 @@ meta   lastCode (highest code handed out, incl. printed blanks), lastBackupAt, i
 - Labels: blank or bin labels, letter paper (plain or Avery 5163, start spot) or label printer (4x2, 2x1)
 - Phase 2: PWA via vite-plugin-pwa (precaches everything, scanner included, so it works offline), app icons in `public/icons` (made from `brand/icon.svg`), install card (Android one tap, iPhone steps), `navigator.storage.persist()`, "Your data" menu (backup JSON, restore with undo, CSV export with formula guard), backup reminder (never backed up after 2 days, or changed since a backup over 14 days old)
 - Money: "Need supplies?" Amazon search links on the labels page (`src/lib/links.ts`, tag from `VITE_AMAZON_TAG`, disclosure shows only when a tag is set) and a tip jar row in Your data (`VITE_TIP_URL`, hidden when empty). No ads, ever.
-- Phase 3 left: deploy to Vercel with `VITE_APP_URL`, polish pass
+- Live: https://www.wheresthattote.com on Vercel (apex 308 redirects to www; backup wheresthattote.vercel.app). `VITE_APP_URL` must stay `https://www.wheresthattote.com` forever, since printed labels point there. Every push to `main` deploys. `public/_redirects` and `_headers` also make it work on Cloudflare Pages.
+- Left: polish pass, VoiceOver check, Vercel Pro once money links are on (Hobby is non-commercial)
 
 ## v2 ideas (don't build yet)
 
