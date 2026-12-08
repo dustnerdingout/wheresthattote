@@ -1,3 +1,6 @@
+// Every popup in the app uses this. On open it focuses the first field, locks page scrolling,
+// and closes on Escape or a tap outside. On close it puts focus back where it was (for keyboard
+// and VoiceOver users). If a sheet won't close, check the parent's onClose sets its flag back.
 import { useEffect, useRef, type ReactNode } from 'react'
 
 /** Bottom sheet on phones, centered dialog on larger screens. */

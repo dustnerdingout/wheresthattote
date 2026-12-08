@@ -5,6 +5,7 @@
  */
 export function Logo() {
   return (
+    // Both images are in the page; CSS (.logo-light / .logo-dark) hides the wrong one for the theme.
     <span className="logo-header" role="img" aria-label="Where's That Tote">
       <img className="logo-light" src="/logo.webp" width={198} height={32} alt="" />
       <img className="logo-dark" src="/logo-dark.webp" width={198} height={32} alt="" />
@@ -12,6 +13,7 @@ export function Logo() {
   )
 }
 
+/** Just the tote, used big in the empty state on Home. */
 export function LogoMark() {
   return (
     <span className="logo-mark">

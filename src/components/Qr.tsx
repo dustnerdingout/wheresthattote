@@ -1,3 +1,5 @@
+// The QR points at https://www.wheresthattote.com/b/<code> (binUrl in lib/codes.ts).
+// errorCorrectionLevel 'M' lets it still scan with about 15% of it scratched or dirty.
 import { useMemo } from 'react'
 import QRCode from 'qrcode'
 
@@ -7,6 +9,7 @@ export function Qr({ text, label }: { text: string; label: string }) {
     const qr = QRCode.create(text, { errorCorrectionLevel: 'M' })
     const n = qr.modules.size
     let p = ''
+    // Draw one 1x1 square per dark spot. The +2 leaves a white border (the "quiet zone") scanners need.
     for (let r = 0; r < n; r++)
       for (let c = 0; c < n; c++) if (qr.modules.get(r, c)) p += `M${c + 2} ${r + 2}h1v1h-1z`
     return { d: p, size: n + 4 }

@@ -1,3 +1,10 @@
+/*
+ * HomeNudge: the single reminder card near the top of Home.
+ * Order: install card (snoozed a week by "Not now"), then backup reminder.
+ * The backup rule itself lives in backupDue() in lib/time.ts.
+ * If a card never shows: there must be at least one bin, and on iPhone it only offers
+ * install when opened in Safari (not already installed).
+ */
 import { useState } from 'react'
 import { Icon } from './Icon'
 import { Sheet } from './Sheet'
@@ -43,6 +50,7 @@ export function HomeNudge() {
       </div>
     )
 
+  // When the first bin was made and when anything last changed. backupDue() uses both.
   const firstAt = Math.min(...s.bins.map((b) => b.createdAt))
   const lastChangeAt = Math.max(...s.bins.map((b) => b.updatedAt), ...s.items.map((i) => i.updatedAt))
   if (backupDue(s.lastBackupAt, firstAt, lastChangeAt))

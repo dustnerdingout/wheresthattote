@@ -1,3 +1,9 @@
+/*
+ * Icon: every icon in the app, drawn as simple stroke SVG paths (24x24 grid).
+ * To add one: add a name and its SVG path "d" text to `paths`, then use <Icon name="yourname" />.
+ * Free icon sets like Lucide or Tabler give you path text you can copy.
+ * Icons are hidden from screen readers (aria-hidden), so buttons need their own label.
+ */
 const paths: Record<string, string> = {
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
   scan: 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16',
@@ -21,6 +27,7 @@ const paths: Record<string, string> = {
 }
 
 export function Icon({ name, size = 20 }: { name: keyof typeof paths | 'more'; size?: number }) {
+  // 'more' (three dots) is filled circles, not lines, so it's drawn separately.
   if (name === 'more')
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">

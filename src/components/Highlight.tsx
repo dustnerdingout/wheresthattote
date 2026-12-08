@@ -1,3 +1,4 @@
+// Used in search results on Home. Builds React pieces, never raw HTML, so user text can't inject code.
 import type { ReactNode } from "react"
 
 /** Wraps every case-insensitive match of q in <mark>. Text stays text. */

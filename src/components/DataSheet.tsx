@@ -1,3 +1,16 @@
+/**
+ * DataSheet: the "Your data" menu (the menu icon on Home).
+ * Shows: storage protection, install, backup, restore, CSV export, tip jar, contact, Appearance.
+ *
+ * It swaps what it shows using two flags instead of opening new sheets:
+ *   pending = a backup file was picked, so ask "Restore this backup?"
+ *   steps   = show the iPhone install steps
+ *
+ * If this breaks:
+ *   Restore says the file is bad: the checks are in readBackup() in lib/backup.ts.
+ *   Tip row missing: VITE_TIP_URL isn't set (see lib/links.ts), then redeploy.
+ *   "Not protected yet": the browser refused persistent storage; installing the app usually fixes it.
+ */
 import { useRef, useState } from 'react'
 import { Icon } from './Icon'
 import { Sheet } from './Sheet'
@@ -11,6 +24,7 @@ import { tipUrl } from '../lib/links'
 import { contactHref } from '../lib/contact'
 import { useTheme, type ThemePref } from '../lib/theme'
 
+// The three Appearance buttons: [saved value, words on the button].
 const THEMES: [ThemePref, string][] = [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Match phone']]
 
 export function DataSheet({ onClose }: { onClose: () => void }) {
@@ -23,17 +37,20 @@ export function DataSheet({ onClose }: { onClose: () => void }) {
   const [steps, setSteps] = useState(false)
   const hasData = s.bins.length > 0
 
+  // Save a JSON backup file, then remember when (that clears the backup reminder).
   async function backup() {
     const ok = await saveFile(backupFile({ bins: s.bins, items: s.items, lastCode: s.lastCode }))
     if (ok) { await markBackedUp(); toast('Backup saved') }
   }
 
+  // A file was chosen: read and check it, then ask before replacing anything.
   async function pick(f: File | undefined) {
     if (!f) return
     try { setPending(await readBackup(f)) } catch (e) { toast((e as Error).message) }
     if (file.current) file.current.value = ''
   }
 
+  // Keep a copy of the current data first, so the toast's Undo can put it back.
   async function restore() {
     const next = pending!
     const old = { bins: s.bins, items: s.items, lastCode: s.lastCode }
@@ -124,6 +141,7 @@ export function DataSheet({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       </fieldset>
+      {/* Hidden file picker. "Restore from backup" clicks it for you. */}
       <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => pick(e.target.files?.[0])} />
     </Sheet>
   )

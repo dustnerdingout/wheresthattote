@@ -1,3 +1,9 @@
+/*
+ * Toast: the small message at the bottom ("Bin deleted  Undo").
+ * Any screen calls `const toast = useToast()` then `toast('Saved')` or `toast('Deleted', undoFn)`.
+ * It hides after 6 seconds. ToastProvider wraps the whole app in main.tsx; without it, toasts do nothing.
+ * role="status" makes screen readers read it out.
+ */
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
 
 type ToastData = { id: number; msg: string; undo?: () => void }

@@ -1,3 +1,19 @@
+/*
+ * LabelsPage ( /labels ): pick labels, preview them, print.
+ *   Blank labels: new codes (WT-011 to WT-020...). Printing them "reserves" those codes,
+ *     so the next New bin skips them (reserveThrough in lib/store.ts).
+ *   My bins: labels for bins you already have. /labels?bins=<id> preselects bins.
+ *   Print on: letter paper (Avery 5163, with a start spot) or a label printer (one per page).
+ *
+ * How printing works:
+ *   Computer: window.print() prints the hidden .print-only block at the bottom (CSS in index.css).
+ *   Phone or installed app: builds a PDF (lib/labelPdf.ts) and opens the share sheet.
+ *
+ * If this breaks:
+ *   Tapping Print does nothing on a phone: the PDF step failed; the catch falls back to window.print().
+ *   Labels print too small or shifted: printer not at 100% scale, or the @page size below.
+ *   Code numbers jump: blank labels reserve codes even if you never stick them on. That's on purpose.
+ */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
@@ -11,14 +27,17 @@ import { Sheet } from '../components/Sheet'
 /** Phones (and home screen apps, where iPhone can't print) get a PDF for the share sheet instead. */
 const usePdf = () => window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(display-mode: standalone)').matches
 
+// Avery 5163 has 10 labels per sheet.
 const PER_SHEET = 10
 const code = formatCode
+// Split a list into groups of n: chunk([1,2,3], 2) -> [[1,2],[3]].
 const chunk = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n))
 
 export function LabelsPage() {
   const { ready, bins } = useStore()
   const [params] = useSearchParams()
   const preset = params.get('bins')
+  // The choices on screen. start = the first blank code number; picked = which bins are checked.
   const [mode, setMode] = useState<'blank' | 'bins'>(preset ? 'bins' : 'blank')
   const [count, setCount] = useState(10)
   const [format, setFormat] = useState<'sheet' | 'printer'>('sheet')
@@ -29,6 +48,7 @@ export function LabelsPage() {
   const [printed, setPrinted] = useState('')
   const [pdf, setPdf] = useState<File | 'making' | null>(null)
 
+  // Once data loads, set the first blank code and check the preset bins (or all bins).
   useEffect(() => {
     if (!ready) return
     if (start === null) setStart(highestCodeNumber() + 1)
@@ -37,6 +57,7 @@ export function LabelsPage() {
 
   const sorted = useMemo(() => [...bins].sort(sortByCode), [bins])
 
+  // The labels to print, from the choices above.
   const labels: LabelData[] = useMemo(() => {
     if (mode === 'blank') {
       if (start === null) return []
@@ -54,6 +75,7 @@ export function LabelsPage() {
   const pageCount = format === 'sheet' ? pages.length : labels.length
   const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
 
+  // The big Print button. Blank labels first reserve their codes, then print or make the PDF.
   async function print() {
     if (!labels.length) return
     if (mode === 'blank' && start !== null) {
@@ -64,6 +86,7 @@ export function LabelsPage() {
     if (!usePdf()) return window.print()
     setPdf('making')
     try {
+      // import() here loads the PDF code only when needed, keeping the app fast to open.
       const { labelPdf } = await import('../lib/labelPdf')
       setPdf(await labelPdf(format === 'sheet' ? { format, pages, skip } : { format, labels, size }))
     } catch {
@@ -72,6 +95,7 @@ export function LabelsPage() {
     }
   }
 
+  // "Make the next batch" moves the blank codes past the ones just printed.
   function nextBatch() {
     setStart(highestCodeNumber() + 1)
     setPrinted('')
@@ -198,6 +222,7 @@ export function LabelsPage() {
         </div>
       </div>
 
+      {/* Hidden on screen. Only this part shows when a computer prints. The <style> sets the paper size. */}
       <div className="print-only">
         {format === 'sheet'
           ? pages.map((p, i) => <LabelSheet key={i} labels={p} skip={i === 0 ? skip : 0} />)

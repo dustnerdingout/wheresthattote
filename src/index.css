@@ -1,4 +1,18 @@
+/*
+ * index.css: every style in the app, in one file.
+ *
+ * How to change the look:
+ *   Colors: change the --variables in :root (light) and :root[data-theme=dark] (dark) just below.
+ *     Every screen uses these, so one change updates everything. Keep text at 4.5:1 contrast
+ *     (check at https://webaim.org/resources/contrastchecker/).
+ *   One screen: find its section ("---------- bin page ----------" and so on).
+ *   Find what styles an element: right click it in Chrome > Inspect, then read its class names.
+ *
+ * Label sizes live in the "labels page" section and print rules in @media print.
+ * If you change label layout, change lib/labelPdf.ts too (phones print from that).
+ */
 /* Flat, list-first UI (Todoist feel) with the logo's orange as the one accent. See CLAUDE.md > Design. */
+/* Design tokens. var(--accent) anywhere below means "use this color". */
 :root {
   color-scheme: light;
   --bg: #FFFFFF;
@@ -347,6 +361,7 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1
 .spots button { border: 1.5px dashed #CFC9BE; border-radius: 6px; background: none; color: #6B675F; font-size: 13px; font-weight: 600; min-height: 36px; }
 .spots button.used { background: #EFECE6; border-style: solid; border-color: #EFECE6; color: #A8A398; text-decoration: line-through; }
 .spots button.on { background: var(--accent); border: 1.5px solid var(--accent); color: var(--on-accent); }
+/* Printing from a computer: hide the app, show only the .print-only labels. */
 .print-only { display: none; }
 @media print {
   body { background: #fff; }

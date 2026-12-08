@@ -1,3 +1,4 @@
+// Shown by HomeNudge and DataSheet. If Apple moves the button, update the words here.
 import { Icon } from './Icon'
 
 /** iPhone and iPad can't install from a button, so show the two taps. */

@@ -1,3 +1,15 @@
+/*
+ * Home ( / ): the first screen.
+ *   No bins yet  -> <Empty>: Add a bin, Print labels, Scan, or try sample bins.
+ *   Has bins     -> title, stats, search box, one reminder card, bins grouped by place.
+ *   Typing in search swaps the list for <Results>.
+ * Also holds: the menu (DataSheet), the New bin sheet, the Email us footer, the orange Scan button.
+ *
+ * Where to change things:
+ *   Home words and buttons: Empty() near the bottom.
+ *   What search looks through: Results() (binHits and itemHits).
+ *   How bins are grouped and ordered: `groups` below.
+ */
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
@@ -13,6 +25,7 @@ import { ContactFooter } from '../components/Contact'
 import { clearSample, createBin, isSample, loadSample, nextCode, sortByCode, useStore } from '../lib/store'
 import type { Bin, Item } from '../lib/types'
 
+// "1 spot" / "3 spots".
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
 const NO_LOC = 'No location'
 
@@ -23,6 +36,8 @@ export function Home() {
   const [dataOpen, setDataOpen] = useState(false)
   const navigate = useNavigate()
 
+  // Items grouped by the bin they're in, oldest first, for the gray "peek" line under each bin.
+  // useMemo = only redo this work when items change, not on every keystroke.
   const byBin = useMemo(() => {
     const m = new Map<string, Item[]>()
     for (const i of [...items].sort((a, b) => a.createdAt - b.createdAt)) {
@@ -33,6 +48,7 @@ export function Home() {
     return m
   }, [items])
 
+  // Bins grouped by place (Garage, Attic...), A to Z, with "No location" always last.
   const groups = useMemo(() => {
     const m = new Map<string, Bin[]>()
     for (const b of [...bins].sort(sortByCode)) {
@@ -42,6 +58,7 @@ export function Home() {
     return [...m.entries()].sort(([a], [b]) => (a === NO_LOC ? 1 : b === NO_LOC ? -1 : a.localeCompare(b)))
   }, [bins])
 
+  // New bin saved. Print label button -> labels page with this bin picked. Otherwise open the bin to add items.
   async function create(input: Parameters<typeof createBin>[0], then?: 'print') {
     const bin = await createBin(input)
     setAdding(false)
@@ -75,6 +92,7 @@ export function Home() {
             {q && <button type="button" className="clear" aria-label="Clear search" onClick={() => setQ('')}><Icon name="close" size={16} /></button>}
           </label>
 
+          {/* Sample bins show a Clear samples bar instead of the reminder card. */}
           {!term && (bins.some(isSample) ? (
             <div className="sample-note">
               <span>These are sample bins.</span>
@@ -114,6 +132,7 @@ export function Home() {
   )
 }
 
+// One row in the list. state.from = 'list' tells the bin page it was opened by tapping, not scanning (so no add box).
 function BinRow({ bin, items }: { bin: Bin; items: Item[] }) {
   return (
     <Link to={`/b/${bin.code}`} state={{ from: 'list' }} className="row">
@@ -127,11 +146,13 @@ function BinRow({ bin, items }: { bin: Bin; items: Item[] }) {
   )
 }
 
+/** Search. Plain "contains" match, ignoring capital letters. Items first, then bins. */
 function Results({ q, bins, items }: { q: string; bins: Bin[]; items: Item[] }) {
   const s = q.toLowerCase()
   const has = (v: string) => v.toLowerCase().includes(s)
   const byId = new Map(bins.map((b) => [b.id, b]))
   const binHits = bins.filter((b) => [b.name, b.code, b.location, b.notes, b.type].some(has)).sort(sortByCode)
+  // Skip items whose bin is gone (shouldn't happen, but keeps a crash away).
   const itemHits = items.filter((i) => has(i.name) || has(i.note)).filter((i) => byId.has(i.binId))
   const total = binHits.length + itemHits.length
 
@@ -175,6 +196,7 @@ function Results({ q, bins, items }: { q: string; bins: Bin[]; items: Item[] }) 
   )
 }
 
+// The welcome screen when there are no bins.
 function Empty({ onAdd }: { onAdd: () => void }) {
   return (
     <div className="empty">
@@ -191,6 +213,8 @@ function Empty({ onAdd }: { onAdd: () => void }) {
   )
 }
 
+// Top of the New bin sheet: the code this bin will get and its QR.
+// The Print label button lives outside the form, so form="new-bin" links it to BinForm.
 function NewCode({ code }: { code: string }) {
   return (
     <div className="new-code">

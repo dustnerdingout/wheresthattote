@@ -1,3 +1,19 @@
+/*
+ * BinPage ( /b/WT-004 ): one bin. This is what people see after scanning a label,
+ * so it has to load fast and work on a phone.
+ *
+ * Three possible screens:
+ *   Bad code (not like WT-004)  -> "That's not one of our labels"
+ *   Code with no bin yet        -> <NewFromLabel>, the blank label flow: name it, then add items
+ *   A real bin                  -> the bin with its QR, items, + and - buttons, and the ... menu
+ *
+ * Scan first rule: the add box only shows after a scan (or right after creating the bin).
+ * Tapping a bin in the Home list passes state.from = 'list', which hides it.
+ *
+ * If this breaks:
+ *   "Opening your storage..." forever: the database never loaded. See lib/store.ts and lib/db.ts.
+ *   Scanned label opens New label for an existing bin: compare codes; normalizeCode() in lib/codes.ts.
+ */
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
@@ -12,6 +28,7 @@ import {
 } from '../lib/store'
 import type { Item } from '../lib/types'
 
+// Extra info passed along when another screen opens this one (not part of the web address).
 type NavState = { from?: 'list'; scanned?: boolean; created?: boolean } | null
 
 export function BinPage() {
@@ -28,8 +45,10 @@ export function BinPage() {
   const canAdd = nav?.from !== 'list'
 
   const binItems = useMemo(() => (bin ? itemsIn(items, bin.id) : []), [items, bin])
+  // Total count with quantities, e.g. 3 items but 12 pieces.
   const pieces = binItems.reduce((s, i) => s + i.qty, 0)
 
+  // Which popup is open: the ... menu, Edit bin, or Edit item.
   const [menu, setMenu] = useState(false)
   const [editing, setEditing] = useState(false)
   const [editItem, setEditItem] = useState<Item | null>(null)
@@ -46,6 +65,7 @@ export function BinPage() {
 
   if (!bin) return <NewFromLabel code={code} />
 
+  // deleteBin returns a copy of the bin and its items, so Undo can put them all back.
   async function onDelete() {
     setMenu(false)
     const snap = await deleteBin(bin!.id)
@@ -67,6 +87,7 @@ export function BinPage() {
     if (old) toast(`Removed ${old.name}`, () => restoreItem(old))
   }
 
+  // The + and - buttons. Going below 1 opens Edit item instead, where Delete lives.
   function step(it: Item, d: number) {
     if (it.qty + d < 1) return setEditItem(it)
     updateItem({ ...it, qty: it.qty + d })
@@ -148,6 +169,8 @@ function BackLink() {
   return <Link to="/" className="back"><Icon name="back" size={18} />All storage</Link>
 }
 
+// The fast add box. After each Add it clears and keeps focus so you can type the next item right away.
+// key={bin.id} on it resets the box when you switch bins.
 function AddItem({ binId }: { binId: string }) {
   const [name, setName] = useState('')
   const [qty, setQty] = useState('1')

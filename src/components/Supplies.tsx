@@ -1,3 +1,5 @@
+// "Need supplies?" on the Labels page. The links and the affiliate tag come from lib/links.ts.
+// rel="sponsored" tells search engines these are paid links. The disclosure only shows when a tag is set.
 import { Icon } from './Icon'
 import { hasAffiliate, supplies } from '../lib/links'
 

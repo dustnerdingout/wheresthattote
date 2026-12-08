@@ -1,3 +1,18 @@
+/*
+ * ScanPage ( /scan ): the in-app QR scanner, with "Type the code" as a fallback.
+ *
+ * How scanning works:
+ *   1. Ask for the back camera (getUserMedia). The browser shows the permission prompt.
+ *   2. About 8 times a second, grab a video frame and look for a QR code.
+ *      Android Chrome has a built-in BarcodeDetector; iPhone doesn't, so we use the jsQR library.
+ *   3. Pull the code out of the QR text (codeFromScan in lib/codes.ts) and open /b/<code>.
+ *
+ * If this breaks:
+ *   "Can't use the camera here": the camera needs https (localhost is fine for testing).
+ *   "Camera is turned off": the person blocked it; they fix it in browser settings.
+ *   Camera works but nothing scans: try more light, or check codeFromScan accepts that QR's text.
+ *   The camera asks every time on iPhone: that's Safari's choice per visit; installing the app helps.
+ */
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import jsQR from 'jsqr'
@@ -6,6 +21,7 @@ import { codeFromScan, normalizeCode } from '../lib/codes'
 
 type Status = 'starting' | 'running' | 'denied' | 'unavailable'
 
+// Just enough typing for the browser's BarcodeDetector, which TypeScript doesn't know about yet.
 type Detector = { detect: (src: CanvasImageSource) => Promise<{ rawValue: string }[]> }
 declare global {
   interface Window { BarcodeDetector?: new (o: { formats: string[] }) => Detector }
@@ -21,6 +37,7 @@ export function ScanPage() {
   const [typed, setTyped] = useState('')
   const [typedError, setTypedError] = useState('')
 
+  // Everything camera related runs once when the page opens, and is cleaned up when it closes.
   useEffect(() => {
     let stream: MediaStream | null = null
     let raf = 0
@@ -31,6 +48,7 @@ export function ScanPage() {
     let detector: Detector | null = null
     try { if (window.BarcodeDetector) detector = new window.BarcodeDetector({ formats: ['qr_code'] }) } catch { detector = null }
 
+    // A QR was read. Not ours: show a short message (at most every 2.5s). Ours: buzz and open the bin.
     function found(text: string) {
       const code = codeFromScan(text)
       if (!code) {
@@ -45,6 +63,7 @@ export function ScanPage() {
 
     let busy = false
     let last = 0
+    // Runs every animation frame, but only scans if 120ms passed and the last scan finished.
     async function tick(t: number) {
       if (stopped) return
       raf = requestAnimationFrame(tick)
@@ -57,6 +76,7 @@ export function ScanPage() {
           const r = await detector.detect(v)
           if (r[0]) found(r[0].rawValue)
         } else {
+          // jsQR path: shrink the frame to 640px wide (faster), copy it to a canvas, read its pixels.
           const scale = Math.min(1, 640 / v.videoWidth)
           canvas.width = Math.round(v.videoWidth * scale)
           canvas.height = Math.round(v.videoHeight * scale)
@@ -69,6 +89,7 @@ export function ScanPage() {
       busy = false
     }
 
+    // Start the camera. facingMode environment = the back camera.
     ;(async () => {
       if (!navigator.mediaDevices?.getUserMedia) return setStatus('unavailable')
       try {
@@ -87,6 +108,7 @@ export function ScanPage() {
       }
     })()
 
+    // Leaving the page: stop scanning and turn the camera off (so the green dot goes away).
     return () => {
       stopped = true
       cancelAnimationFrame(raf)
@@ -100,6 +122,7 @@ export function ScanPage() {
     return () => clearTimeout(t)
   }, [miss])
 
+  // Flashlight button. Only shows on phones whose camera reports a torch (most Android, not iPhone Safari).
   async function toggleTorch() {
     if (!track) return
     try {
@@ -108,6 +131,7 @@ export function ScanPage() {
     } catch { setTrack(null) }
   }
 
+  // "Label won't scan?" box. Accepts WT-4, wt004, 4, and so on.
   function submitCode(e: FormEvent) {
     e.preventDefault()
     const code = normalizeCode(typed)
