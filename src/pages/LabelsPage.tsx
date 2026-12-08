@@ -5,6 +5,11 @@ import { formatCode } from '../lib/codes'
 import { Supplies } from '../components/Supplies'
 import { LabelSheet, SingleLabel, type LabelData, type LabelSize } from '../components/LabelSheet'
 import { highestCodeNumber, reserveThrough, sortByCode, useStore } from '../lib/store'
+import { saveFile } from '../lib/backup'
+import { Sheet } from '../components/Sheet'
+
+/** Phones (and home screen apps, where iPhone can't print) get a PDF for the share sheet instead. */
+const usePdf = () => window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(display-mode: standalone)').matches
 
 const PER_SHEET = 10
 const code = formatCode
@@ -22,6 +27,7 @@ export function LabelsPage() {
   const [start, setStart] = useState<number | null>(null)
   const [picked, setPicked] = useState<Set<string> | null>(null)
   const [printed, setPrinted] = useState('')
+  const [pdf, setPdf] = useState<File | 'making' | null>(null)
 
   useEffect(() => {
     if (!ready) return
@@ -55,7 +61,15 @@ export function LabelsPage() {
       await reserveThrough(last)
       setPrinted(`Printed ${code(start)} to ${code(last)}. Stick them on, then scan one to set up that bin.`)
     }
-    window.print()
+    if (!usePdf()) return window.print()
+    setPdf('making')
+    try {
+      const { labelPdf } = await import('../lib/labelPdf')
+      setPdf(await labelPdf(format === 'sheet' ? { format, pages, skip } : { format, labels, size }))
+    } catch {
+      setPdf(null)
+      window.print()
+    }
   }
 
   function nextBatch() {
@@ -162,6 +176,22 @@ export function LabelsPage() {
         </div>
 
         <Supplies />
+
+        {pdf && (
+          <Sheet title={pdf === 'making' ? 'Making your labels' : 'Your labels are ready'} onClose={() => setPdf(null)}>
+            {pdf === 'making' ? (
+              <p className="muted" role="status">One moment...</p>
+            ) : (
+              <>
+                <p className="muted small-gap">Tap below, then pick <b>Print</b>. You can also save it to Files or AirDrop it to a computer. Print at 100% scale.</p>
+                <div className="stack">
+                  <button className="btn primary big wide" onClick={() => saveFile(pdf)}><Icon name="print" />Print or save PDF</button>
+                  <button className="btn big wide" onClick={() => setPdf(null)}>Done</button>
+                </div>
+              </>
+            )}
+          </Sheet>
+        )}
 
         <div className="dock">
           <button className="btn primary big grow" onClick={print} disabled={!labels.length}><Icon name="print" />Print {labels.length === 1 ? "1 label" : labels.length ? `${labels.length} labels` : "labels"}</button>
