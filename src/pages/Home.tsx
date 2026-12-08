@@ -174,9 +174,9 @@ function Empty({ onAdd }: { onAdd: () => void }) {
       <h1>Label it once.<br />Find it forever.</h1>
       <p>Print a sheet of labels and stick them on your bins. Scan one to name it and list what's inside. Later, scan it again or just search.</p>
       <div className="stack">
-        <Link to="/labels" className="btn primary big"><Icon name="print" />Print your first labels</Link>
+        <button className="btn primary big" onClick={onAdd}><Icon name="plus" />Add a bin</button>
+        <Link to="/labels" className="btn big"><Icon name="print" />Print your first labels</Link>
         <Link to="/scan" className="btn big"><Icon name="scan" />I have labels, scan one</Link>
-        <button className="text-btn center" onClick={onAdd}>Add a bin</button>
         <button className="text-btn center" onClick={() => loadSample()}>Try it with sample bins</button>
       </div>
     </div>
