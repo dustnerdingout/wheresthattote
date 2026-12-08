@@ -17,7 +17,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
-import { formatCode } from '../lib/codes'
+import { codeNumber, formatCode, normalizeCode } from '../lib/codes'
 import { Supplies } from '../components/Supplies'
 import { LabelSheet, SingleLabel, type LabelData, type LabelSize } from '../components/LabelSheet'
 import { highestCodeNumber, reserveThrough, sortByCode, useStore } from '../lib/store'
@@ -49,6 +49,9 @@ export function LabelsPage() {
   // Reprint mode: the person picks the first code instead of getting new ones.
   const [reprint, setReprint] = useState(false)
   const [startText, setStartText] = useState('')
+  // Reprint a series (start + how many) or pick single codes ("3, 7, 12").
+  const [kind, setKind] = useState<'series' | 'pick'>('series')
+  const [pickText, setPickText] = useState('')
   const [pdf, setPdf] = useState<File | 'making' | null>(null)
 
   // Once data loads, set the first blank code and check the preset bins (or all bins).
@@ -61,15 +64,29 @@ export function LabelsPage() {
   const sorted = useMemo(() => [...bins].sort(sortByCode), [bins])
   const byCode = useMemo(() => new Map(bins.map((b) => [b.code, b])), [bins])
 
+  // "3, 7, wt12" -> WT-003, WT-007, WT-012 (in order, no repeats). Anything else is listed as not a code.
+  const picks = useMemo(() => {
+    const parts = pickText.split(/[\s,;]+/).filter(Boolean)
+    const good = new Set<string>()
+    const bad: string[] = []
+    for (const t of parts) {
+      const c = normalizeCode(t)
+      if (c) good.add(c)
+      else bad.push(t)
+    }
+    return { codes: [...good].sort((a, b) => codeNumber(a) - codeNumber(b)).slice(0, 100), bad }
+  }, [pickText])
+
   // The labels to print, from the choices above.
   const labels: LabelData[] = useMemo(() => {
     if (mode === 'blank') {
+      if (reprint && kind === 'pick') return picks.codes.map((c) => ({ code: c, bin: byCode.get(c) }))
       if (start === null) return []
       // A code that already belongs to a bin prints with that bin's name, so a reprint is never wrong.
       return Array.from({ length: count }, (_, i) => ({ code: code(start + i), bin: byCode.get(code(start + i)) }))
     }
     return sorted.filter((b) => picked?.has(b.id)).map((b) => ({ code: b.code, bin: b }))
-  }, [mode, start, count, sorted, picked, byCode])
+  }, [mode, start, count, sorted, picked, byCode, reprint, kind, picks])
 
   // Sheet pages: the first page starts at the chosen spot.
   const skip = format === 'sheet' ? startAt - 1 : 0
@@ -83,10 +100,14 @@ export function LabelsPage() {
   // The big Print button. Blank labels first reserve their codes, then print or make the PDF.
   async function print() {
     if (!labels.length) return
-    if (mode === 'blank' && start !== null) {
-      const last = start + labels.length - 1
+    if (mode === 'blank') {
+      const nums = labels.map((l) => codeNumber(l.code))
+      const first = Math.min(...nums)
+      const last = Math.max(...nums)
       await reserveThrough(last)
-      const range = last === start ? code(start) : `${code(start)} to ${code(last)}`
+      const range = reprint && kind === 'pick'
+        ? labels.map((l) => l.code).join(', ')
+        : last === first ? code(first) : `${code(first)} to ${code(last)}`
       setPrinted(reprint
         ? `Reprinted ${range}.`
         : `Printed ${range}. Stick them on, then scan one to set up that bin.`)
@@ -108,6 +129,7 @@ export function LabelsPage() {
     setStart(highestCodeNumber() + 1)
     setPrinted('')
     setReprint(false)
+    setKind('series')
   }
 
   // "Reprint older codes": start from WT-001 (or what they type) instead of the next new code.
@@ -123,6 +145,19 @@ export function LabelsPage() {
     const n = parseInt(v, 10)
     if (n >= 1 && n <= 999999) setStart(n)
   }
+
+  // The "How many" stepper, used for new codes and for reprinting a series.
+  const howMany = (
+    <div className="field-row center">
+      <span className="field-label">How many</span>
+      <div className="stepper">
+        <button aria-label="Fewer labels" onClick={() => setCount(Math.max(1, count - 1))}>−</button>
+        <span>{count}</span>
+        <button aria-label="More labels" onClick={() => setCount(Math.min(100, count + 1))}>+</button>
+      </div>
+      {start !== null && <span className="muted mono small">{count === 1 ? code(start) : `${code(start)} to ${code(start + count - 1)}`}</span>}
+    </div>
+  )
 
   function toggle(id: string) {
     const next = new Set(picked)
@@ -146,26 +181,38 @@ export function LabelsPage() {
         {mode === 'blank' ? (
           <div className="panel">
             <p>Each label gets its own code. Stick them on your bins, then scan one to name it and add what's inside.</p>
-            <div className="field-row center">
-              <span className="field-label">How many</span>
-              <div className="stepper">
-                <button aria-label="Fewer labels" onClick={() => setCount(Math.max(1, count - 1))}>−</button>
-                <span>{count}</span>
-                <button aria-label="More labels" onClick={() => setCount(Math.min(100, count + 1))}>+</button>
-              </div>
-              {start !== null && <span className="muted mono small">{count === 1 ? code(start) : `${code(start)} to ${code(start + count - 1)}`}</span>}
-            </div>
             {reprint ? (
               <div className="reprint">
-                <label className="field-row center">
-                  <span className="field-label">Start at</span>
-                  <span className="start-code"><span className="mono">WT-</span><input type="number" inputMode="numeric" min={1} value={startText} onChange={(e) => typeStart(e.target.value)} aria-label="First code to reprint" /></span>
-                </label>
-                <p className="muted small">Lost or messed up a label? Pick its code and print it again. Codes already used by a bin print with that bin's name.</p>
+                <div className="segmented small-seg" role="radiogroup" aria-label="Reprint">
+                  <button role="radio" aria-checked={kind === 'series'} onClick={() => setKind('series')}>A series</button>
+                  <button role="radio" aria-checked={kind === 'pick'} onClick={() => setKind('pick')}>Pick codes</button>
+                </div>
+                {kind === 'series' ? (
+                  <>
+                    <label className="field-row center">
+                      <span className="field-label">Start at</span>
+                      <span className="start-code"><span className="mono">WT-</span><input type="number" inputMode="numeric" min={1} value={startText} onChange={(e) => typeStart(e.target.value)} aria-label="First code to reprint" /></span>
+                    </label>
+                    {howMany}
+                  </>
+                ) : (
+                  <label className="field">
+                    <span>Codes</span>
+                    <input value={pickText} onChange={(e) => setPickText(e.target.value)} placeholder="3, 7, 12" autoComplete="off" autoCapitalize="characters" className="mono" />
+                    <small className="muted small">
+                      {picks.codes.length ? picks.codes.join(', ') + '.' : 'Type the numbers on the labels you need, with commas between.'}
+                      {picks.bad.length > 0 && ` Not a code: ${picks.bad.join(', ')}.`}
+                    </small>
+                  </label>
+                )}
+                <p className="muted small">Lost or messed up a label? Print it again. Codes already used by a bin print with that bin's name.</p>
                 <button className="text-btn" onClick={nextBatch}>Back to new codes</button>
               </div>
             ) : (
-              <button className="text-btn" onClick={openReprint}>Reprint older codes</button>
+              <>
+                {howMany}
+                <button className="text-btn" onClick={openReprint}>Reprint older codes</button>
+              </>
             )}
             {printed && (
               <div className="banner ok col">
@@ -225,7 +272,7 @@ export function LabelsPage() {
         </div>
 
         <div className="group-head">
-          <h2>{labels.length ? (format === 'sheet' ? `${plural(pageCount, 'sheet')} · ${plural(labels.length, 'label')}` : plural(labels.length, 'label')) : 'Pick at least one bin'}</h2>
+          <h2>{labels.length ? (format === 'sheet' ? `${plural(pageCount, 'sheet')} · ${plural(labels.length, 'label')}` : plural(labels.length, 'label')) : mode === 'bins' ? 'Pick at least one bin' : 'Type at least one code'}</h2>
         </div>
         <div className="previews">
           {format === 'sheet'
