@@ -198,8 +198,34 @@ export async function restoreItem(item: Item) {
 
 /* ---------- sample data ---------- */
 
+const SAMPLE_NOTE = 'Sample bin. Edit or delete it anytime.'
+/** Sample bins the person hasn't edited (an edited note means they made it theirs). */
+export const isSample = (b: Bin) => b.notes === SAMPLE_NOTE
+
+/**
+ * Removes the sample bins and their items. If no codes were handed out after the samples
+ * (no blank labels printed), the code counter rewinds so the first real bin is WT-001 again.
+ */
+export async function clearSample() {
+  const gone = new Set(state.bins.filter(isSample).map((b) => b.id))
+  if (!gone.size) return
+  const sampleMax = Math.max(...state.bins.filter((b) => gone.has(b.id)).map((b) => codeNumber(b.code)))
+  const bins = state.bins.filter((b) => !gone.has(b.id))
+  const items = state.items.filter((i) => !gone.has(i.binId))
+  const keepMax = Math.max(0, ...bins.map((b) => codeNumber(b.code)))
+  const lastCode = state.lastCode > sampleMax ? state.lastCode : keepMax
+  const tx = (await db()).transaction(['bins', 'items', 'meta'], 'readwrite')
+  await Promise.all([
+    ...[...gone].map((id) => tx.objectStore('bins').delete(id)),
+    ...state.items.filter((i) => gone.has(i.binId)).map((i) => tx.objectStore('items').delete(i.id)),
+    tx.objectStore('meta').put(lastCode, 'lastCode'),
+    tx.done,
+  ])
+  set({ bins, items, lastCode })
+}
+
 export async function loadSample() {
-  const note = 'Sample bin. Edit or delete it anytime.'
+  const note = SAMPLE_NOTE
   const sample: [string, string, string, string, [string, number][]][] = [
     ['Holiday decor', 'Tote', 'Garage', COLORS[1], [['String lights', 6], ['Tree topper star', 1], ['Extension cords', 3], ['Wreath hooks', 4]]],
     ['Car care', 'Bin', 'Garage', COLORS[0], [['Jumper cables', 1], ['Microfiber towels', 12], ['Tire inflator', 1], ['Spare fuses', 1]]],

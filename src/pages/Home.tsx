@@ -9,7 +9,7 @@ import { binUrl } from '../lib/codes'
 import { BinForm } from '../components/BinForm'
 import { DataSheet } from '../components/DataSheet'
 import { HomeNudge } from '../components/HomeNudge'
-import { createBin, loadSample, nextCode, sortByCode, useStore } from '../lib/store'
+import { clearSample, createBin, isSample, loadSample, nextCode, sortByCode, useStore } from '../lib/store'
 import type { Bin, Item } from '../lib/types'
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
@@ -74,7 +74,12 @@ export function Home() {
             {q && <button type="button" className="clear" aria-label="Clear search" onClick={() => setQ('')}><Icon name="close" size={16} /></button>}
           </label>
 
-          {!term && <HomeNudge />}
+          {!term && (bins.some(isSample) ? (
+            <div className="sample-note">
+              <span>These are sample bins.</span>
+              <button className="btn small-btn" onClick={() => clearSample()}>Clear samples</button>
+            </div>
+          ) : <HomeNudge />)}
           {term ? (
             <Results q={term} bins={bins} items={items} />
           ) : (
