@@ -46,6 +46,9 @@ export function LabelsPage() {
   const [start, setStart] = useState<number | null>(null)
   const [picked, setPicked] = useState<Set<string> | null>(null)
   const [printed, setPrinted] = useState('')
+  // Reprint mode: the person picks the first code instead of getting new ones.
+  const [reprint, setReprint] = useState(false)
+  const [startText, setStartText] = useState('')
   const [pdf, setPdf] = useState<File | 'making' | null>(null)
 
   // Once data loads, set the first blank code and check the preset bins (or all bins).
@@ -56,15 +59,17 @@ export function LabelsPage() {
   }, [ready, start, picked, preset, bins])
 
   const sorted = useMemo(() => [...bins].sort(sortByCode), [bins])
+  const byCode = useMemo(() => new Map(bins.map((b) => [b.code, b])), [bins])
 
   // The labels to print, from the choices above.
   const labels: LabelData[] = useMemo(() => {
     if (mode === 'blank') {
       if (start === null) return []
-      return Array.from({ length: count }, (_, i) => ({ code: code(start + i) }))
+      // A code that already belongs to a bin prints with that bin's name, so a reprint is never wrong.
+      return Array.from({ length: count }, (_, i) => ({ code: code(start + i), bin: byCode.get(code(start + i)) }))
     }
     return sorted.filter((b) => picked?.has(b.id)).map((b) => ({ code: b.code, bin: b }))
-  }, [mode, start, count, sorted, picked])
+  }, [mode, start, count, sorted, picked, byCode])
 
   // Sheet pages: the first page starts at the chosen spot.
   const skip = format === 'sheet' ? startAt - 1 : 0
@@ -81,7 +86,10 @@ export function LabelsPage() {
     if (mode === 'blank' && start !== null) {
       const last = start + labels.length - 1
       await reserveThrough(last)
-      setPrinted(`Printed ${code(start)} to ${code(last)}. Stick them on, then scan one to set up that bin.`)
+      const range = last === start ? code(start) : `${code(start)} to ${code(last)}`
+      setPrinted(reprint
+        ? `Reprinted ${range}.`
+        : `Printed ${range}. Stick them on, then scan one to set up that bin.`)
     }
     if (!usePdf()) return window.print()
     setPdf('making')
@@ -99,6 +107,21 @@ export function LabelsPage() {
   function nextBatch() {
     setStart(highestCodeNumber() + 1)
     setPrinted('')
+    setReprint(false)
+  }
+
+  // "Reprint older codes": start from WT-001 (or what they type) instead of the next new code.
+  function openReprint() {
+    setReprint(true)
+    setStart(1)
+    setStartText('1')
+    setPrinted('')
+  }
+
+  function typeStart(v: string) {
+    setStartText(v)
+    const n = parseInt(v, 10)
+    if (n >= 1 && n <= 999999) setStart(n)
   }
 
   function toggle(id: string) {
@@ -132,6 +155,18 @@ export function LabelsPage() {
               </div>
               {start !== null && <span className="muted mono small">{count === 1 ? code(start) : `${code(start)} to ${code(start + count - 1)}`}</span>}
             </div>
+            {reprint ? (
+              <div className="reprint">
+                <label className="field-row center">
+                  <span className="field-label">Start at</span>
+                  <span className="start-code"><span className="mono">WT-</span><input type="number" inputMode="numeric" min={1} value={startText} onChange={(e) => typeStart(e.target.value)} aria-label="First code to reprint" /></span>
+                </label>
+                <p className="muted small">Lost or messed up a label? Pick its code and print it again. Codes already used by a bin print with that bin's name.</p>
+                <button className="text-btn" onClick={nextBatch}>Back to new codes</button>
+              </div>
+            ) : (
+              <button className="text-btn" onClick={openReprint}>Reprint older codes</button>
+            )}
             {printed && (
               <div className="banner ok col">
                 <span>{printed}</span>
