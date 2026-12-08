@@ -56,7 +56,7 @@ export function Home() {
         <Logo />
         <div className="top-actions">
           {bins.length > 0 && <Link to="/labels" className="icon-btn" aria-label="Print labels"><Icon name="print" /></Link>}
-          <button className="icon-btn" aria-label="Your data: backup, restore, install" onClick={() => setDataOpen(true)}><Icon name="menu" /></button>
+          <button className="icon-btn" aria-label="Your data: backup, restore, install, appearance" onClick={() => setDataOpen(true)}><Icon name="menu" /></button>
         </div>
       </header>
 

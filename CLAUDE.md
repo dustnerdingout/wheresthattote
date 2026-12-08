@@ -66,6 +66,9 @@ Feel: calm, plain, native. Like Todoist or Things 3. One accent, the logo's oran
 
 Every text color must pass 4.5:1.
 
+- **Theme:** Light by default, whatever the phone is set to. Menu > Appearance offers Light, Dark or Match phone (saved in localStorage `wt-theme`; an inline script in `index.html` sets `data-theme` before first paint, `src/lib/theme.ts` does the rest). Dark tokens live under `:root[data-theme=dark]`.
+- **Accessibility:** one `<main>` landmark, axe (WCAG 2.1 AA plus best practice) passes on every screen in both themes. Rerun it after UI changes.
+
 - Logo: open tote with "where's that tote" lettering, black plus orange. Master file `brand/wheres-that-tote.png` (transparent; original upload `brand/wheres-that-tote-original.webp`). App copies: `public/logo-sm.webp` (header, label footer), `public/logo.webp` (empty state), icons in `public/icons`, `public/favicon.png`. `src/components/Logo.tsx`. In dark mode a white drop-shadow outline makes it a sticker. Never recolor or redraw it. Old Storage Kept assets are in `brand/archive/`.
 - Type: the device's system font (San Francisco on iPhone, Roboto on Android). System mono only for bin codes (WT-002). No web fonts.
 - Radius: 8px buttons and inputs, 12px sheet tops. No cards, almost no shadows (only the floating button and toast).

@@ -10,6 +10,7 @@ export default function App() {
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return (
+    <main>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/b/:code" element={<BinPage />} />
@@ -17,5 +18,6 @@ export default function App() {
       <Route path="/labels" element={<LabelsPage />} />
       <Route path="*" element={<Home />} />
     </Routes>
+    </main>
   )
 }

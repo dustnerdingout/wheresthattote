@@ -8,9 +8,13 @@ import { useInstall } from '../lib/install'
 import { markBackedUp, replaceAll, useStore } from '../lib/store'
 import { ago } from '../lib/time'
 import { tipUrl } from '../lib/links'
+import { useTheme, type ThemePref } from '../lib/theme'
+
+const THEMES: [ThemePref, string][] = [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Match phone']]
 
 export function DataSheet({ onClose }: { onClose: () => void }) {
   const s = useStore()
+  const [theme, setTheme] = useTheme()
   const { kind, install } = useInstall()
   const toast = useToast()
   const file = useRef<HTMLInputElement>(null)
@@ -105,6 +109,14 @@ export function DataSheet({ onClose }: { onClose: () => void }) {
           </a>
         </div>
       )}
+      <fieldset className="appearance">
+        <legend>Appearance</legend>
+        <div className="segmented" role="radiogroup" aria-label="Appearance">
+          {THEMES.map(([v, label]) => (
+            <button key={v} type="button" role="radio" aria-checked={theme === v} onClick={() => setTheme(v)}>{label}</button>
+          ))}
+        </div>
+      </fieldset>
       <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => pick(e.target.files?.[0])} />
     </Sheet>
   )
