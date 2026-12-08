@@ -9,6 +9,7 @@ import { binUrl } from '../lib/codes'
 import { BinForm } from '../components/BinForm'
 import { DataSheet } from '../components/DataSheet'
 import { HomeNudge } from '../components/HomeNudge'
+import { ContactFooter } from '../components/Contact'
 import { clearSample, createBin, isSample, loadSample, nextCode, sortByCode, useStore } from '../lib/store'
 import type { Bin, Item } from '../lib/types'
 
@@ -97,6 +98,8 @@ export function Home() {
           )}
         </>
       )}
+
+      {ready && !term && <ContactFooter />}
 
       {bins.length > 0 && <Link to="/scan" className="fab"><Icon name="scan" />Scan to add</Link>}
 

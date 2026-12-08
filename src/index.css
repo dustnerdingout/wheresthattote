@@ -392,3 +392,7 @@ button.menu-row:disabled { opacity: .45; cursor: default; }
 .appearance .segmented { margin: 8px 0 0; }
 .sample-note { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: var(--r); font-size: 14px; color: var(--mute); }
 .sample-note .btn { white-space: nowrap; flex: none; }
+.contact { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; margin: 48px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
+.contact b { font-weight: 600; }
+.contact p { color: var(--mute); font-size: 14px; margin-bottom: 6px; }
+.contact small { font-size: 12px; }

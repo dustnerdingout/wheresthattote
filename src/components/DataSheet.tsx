@@ -8,6 +8,7 @@ import { useInstall } from '../lib/install'
 import { markBackedUp, replaceAll, useStore } from '../lib/store'
 import { ago } from '../lib/time'
 import { tipUrl } from '../lib/links'
+import { contactHref } from '../lib/contact'
 import { useTheme, type ThemePref } from '../lib/theme'
 
 const THEMES: [ThemePref, string][] = [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Match phone']]
@@ -109,6 +110,12 @@ export function DataSheet({ onClose }: { onClose: () => void }) {
           </a>
         </div>
       )}
+      <div className="list menu">
+        <a className="menu-row" href={contactHref}>
+          <span className="menu-icon"><Icon name="mail" /></span>
+          <span className="row-main"><b>Contact us</b><small>Something broken or want a feature? Email us.</small></span>
+        </a>
+      </div>
       <fieldset className="appearance">
         <legend>Appearance</legend>
         <div className="segmented" role="radiogroup" aria-label="Appearance">
