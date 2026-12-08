@@ -130,7 +130,7 @@ export function DataSheet({ onClose }: { onClose: () => void }) {
       <div className="list menu">
         <a className="menu-row" href={contactHref}>
           <span className="menu-icon"><Icon name="mail" /></span>
-          <span className="row-main"><b>Contact us</b><small>Something broken or want a feature? Email us.</small></span>
+          <span className="row-main"><b>Contact us</b><small>Feature broken? Feature request? Or just want to say hi? Email us.</small></span>
         </a>
       </div>
       <fieldset className="appearance">
