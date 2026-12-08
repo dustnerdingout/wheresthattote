@@ -17,7 +17,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
-import { codeNumber, formatCode, normalizeCode } from '../lib/codes'
+import { codeNumber, formatCode } from '../lib/codes'
 import { Supplies } from '../components/Supplies'
 import { LabelSheet, SingleLabel, type LabelData, type LabelSize } from '../components/LabelSheet'
 import { highestCodeNumber, reserveThrough, sortByCode, useStore } from '../lib/store'
@@ -28,6 +28,16 @@ import { Sheet } from '../components/Sheet'
 const usePdf = () => window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(display-mode: standalone)').matches
 
 // Avery 5163 has 10 labels per sheet.
+/**
+ * Code boxes work like an ATM amount: always 3 digits, new digits push in from the right.
+ * Type 1 -> 001, then 5 -> 015. Leading zeros are dropped first, so 0015 can't happen.
+ * Returns '' when there's no number yet (the box then shows its gray 000 placeholder).
+ */
+const padCode = (raw: string) => {
+  const n = raw.replace(/\D/g, '').replace(/^0+/, '').slice(0, 6)
+  return n ? n.padStart(3, '0') : ''
+}
+
 const PER_SHEET = 10
 const code = formatCode
 // Split a list into groups of n: chunk([1,2,3], 2) -> [[1,2],[3]].
@@ -52,6 +62,8 @@ export function LabelsPage() {
   // Reprint a series (start + how many) or pick single codes ("3, 7, 12").
   const [kind, setKind] = useState<'series' | 'pick'>('series')
   const [pickText, setPickText] = useState('')
+  const [pickCodes, setPickCodes] = useState<string[]>([])
+  const pickInput = useRef<HTMLInputElement>(null)
   const [pdf, setPdf] = useState<File | 'making' | null>(null)
 
   // Once data loads, set the first blank code and check the preset bins (or all bins).
@@ -64,29 +76,26 @@ export function LabelsPage() {
   const sorted = useMemo(() => [...bins].sort(sortByCode), [bins])
   const byCode = useMemo(() => new Map(bins.map((b) => [b.code, b])), [bins])
 
-  // "3, 7, wt12" -> WT-003, WT-007, WT-012 (in order, no repeats). Anything else is listed as not a code.
-  const picks = useMemo(() => {
-    const parts = pickText.split(/[\s,;]+/).filter(Boolean)
-    const good = new Set<string>()
-    const bad: string[] = []
-    for (const t of parts) {
-      const c = normalizeCode(t)
-      if (c) good.add(c)
-      else bad.push(t)
+  // Pick codes: type one code on the number pad, tap Add. The list stays in order with no repeats.
+  function addPick() {
+    if (pickText && pickCodes.length < 100) {
+      const c = code(parseInt(pickText, 10))
+      if (!pickCodes.includes(c)) setPickCodes([...pickCodes, c].sort((a, b) => codeNumber(a) - codeNumber(b)))
     }
-    return { codes: [...good].sort((a, b) => codeNumber(a) - codeNumber(b)).slice(0, 100), bad }
-  }, [pickText])
+    setPickText('')
+    pickInput.current?.focus()
+  }
 
   // The labels to print, from the choices above.
   const labels: LabelData[] = useMemo(() => {
     if (mode === 'blank') {
-      if (reprint && kind === 'pick') return picks.codes.map((c) => ({ code: c, bin: byCode.get(c) }))
-      if (start === null) return []
+      if (reprint && kind === 'pick') return pickCodes.map((c) => ({ code: c, bin: byCode.get(c) }))
+      if (start === null || (reprint && kind === 'series' && !startText)) return []
       // A code that already belongs to a bin prints with that bin's name, so a reprint is never wrong.
       return Array.from({ length: count }, (_, i) => ({ code: code(start + i), bin: byCode.get(code(start + i)) }))
     }
     return sorted.filter((b) => picked?.has(b.id)).map((b) => ({ code: b.code, bin: b }))
-  }, [mode, start, count, sorted, picked, byCode, reprint, kind, picks])
+  }, [mode, start, count, sorted, picked, byCode, reprint, kind, pickCodes, startText])
 
   // Sheet pages: the first page starts at the chosen spot.
   const skip = format === 'sheet' ? startAt - 1 : 0
@@ -140,12 +149,12 @@ export function LabelsPage() {
     setPrinted('')
   }
 
-  // Only digits. Shows as 001 style once you leave the box (onBlur).
-  function typeStart(v: string) {
-    setStartText(v)
-    const n = parseInt(v, 10)
-    if (n >= 1 && n <= 999999) setStart(n)
+    function typeStart(v: string) {
+    const t = padCode(v)
+    setStartText(t)
+    if (t) setStart(parseInt(t, 10))
   }
+
 
   // The "How many" stepper, used for new codes and for reprinting a series.
   const howMany = (
@@ -156,7 +165,7 @@ export function LabelsPage() {
         <span>{count}</span>
         <button aria-label="More labels" onClick={() => setCount(Math.min(100, count + 1))}>+</button>
       </div>
-      {start !== null && <span className="muted mono small">{count === 1 ? code(start) : `${code(start)} to ${code(start + count - 1)}`}</span>}
+      {start !== null && !(reprint && !startText) && <span className="muted mono small">{count === 1 ? code(start) : `${code(start)} to ${code(start + count - 1)}`}</span>}
     </div>
   )
 
@@ -192,19 +201,24 @@ export function LabelsPage() {
                   <>
                     <label className="field-row center">
                       <span className="field-label">Start at</span>
-                      <span className="start-code"><span className="mono">WT-</span><input inputMode="numeric" maxLength={6} value={startText} onChange={(e) => typeStart(e.target.value.replace(/\D/g, ''))} onBlur={() => start && setStartText(String(start).padStart(3, '0'))} aria-label="First code to reprint" /></span>
+                      <span className="start-code"><span className="mono">WT-</span><input inputMode="numeric" pattern="[0-9]*" value={startText} onChange={(e) => typeStart(e.target.value)} placeholder="000" aria-label="First code to reprint" /></span>
                     </label>
                     {howMany}
                   </>
                 ) : (
-                  <label className="field">
-                    <span>Codes</span>
-                    <input value={pickText} onChange={(e) => setPickText(e.target.value)} placeholder="3, 7, 12" autoComplete="off" autoCapitalize="characters" className="mono" />
-                    <small className="muted small">
-                      {picks.codes.length ? picks.codes.join(', ') + '.' : 'Type the numbers on the labels you need, with commas between.'}
-                      {picks.bad.length > 0 && ` Not a code: ${picks.bad.join(', ')}.`}
-                    </small>
-                  </label>
+                  <div className="pick-codes">
+                    <div className="field-row center">
+                      <label className="start-code"><span className="mono">WT-</span><input ref={pickInput} inputMode="numeric" pattern="[0-9]*" value={pickText} onChange={(e) => setPickText(padCode(e.target.value))} onKeyDown={(e) => e.key === 'Enter' && addPick()} placeholder="000" aria-label="Code to reprint" /></label>
+                      <button className="btn" onClick={addPick} disabled={!pickText}>Add</button>
+                    </div>
+                    {pickCodes.length ? (
+                      <ul className="chips" aria-label="Codes to reprint">
+                        {pickCodes.map((c) => (
+                          <li key={c}><span className="mono">{c}</span><button aria-label={`Remove ${c}`} onClick={() => setPickCodes(pickCodes.filter((x) => x !== c))}><Icon name="close" size={14} /></button></li>
+                        ))}
+                      </ul>
+                    ) : <p className="muted small">Type a code and tap Add. Add as many as you need.</p>}
+                  </div>
                 )}
                 <p className="muted small">Lost or messed up a label? Print it again. Codes already used by a bin print with that bin's name.</p>
                 <button className="text-btn" onClick={nextBatch}>Back to new codes</button>
