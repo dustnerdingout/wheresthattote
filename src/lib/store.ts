@@ -259,7 +259,8 @@ export const isSample = (b: Bin) => b.notes === SAMPLE_NOTE
 
 /**
  * Removes the sample bins and their items. If no codes were handed out after the samples
- * (no blank labels printed), the code counter rewinds so the first real bin is WT-001 again.
+ * (no blank labels printed), the code counter rewinds to where it was before the samples:
+ * WT-001 again for a new person, but never below blank labels printed earlier.
  */
 export async function clearSample() {
   const gone = new Set(state.bins.filter(isSample).map((b) => b.id))
@@ -267,7 +268,10 @@ export async function clearSample() {
   const sampleMax = Math.max(...state.bins.filter((b) => gone.has(b.id)).map((b) => codeNumber(b.code)))
   const bins = state.bins.filter((b) => !gone.has(b.id))
   const items = state.items.filter((i) => !gone.has(i.binId))
-  const keepMax = Math.max(0, ...bins.map((b) => codeNumber(b.code)))
+  // Samples always get the next codes in a row, so the code just before the first sample
+  // is the highest one handed out before them (for example printed blanks WT-001 to WT-030).
+  const sampleMin = Math.min(...state.bins.filter((b) => gone.has(b.id)).map((b) => codeNumber(b.code)))
+  const keepMax = Math.max(sampleMin - 1, ...bins.map((b) => codeNumber(b.code)))
   const lastCode = state.lastCode > sampleMax ? state.lastCode : keepMax
   const tx = (await db()).transaction(['bins', 'items', 'meta'], 'readwrite')
   await Promise.all([
