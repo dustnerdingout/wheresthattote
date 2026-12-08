@@ -136,10 +136,11 @@ export function LabelsPage() {
   function openReprint() {
     setReprint(true)
     setStart(1)
-    setStartText('1')
+    setStartText('001')
     setPrinted('')
   }
 
+  // Only digits. Shows as 001 style once you leave the box (onBlur).
   function typeStart(v: string) {
     setStartText(v)
     const n = parseInt(v, 10)
@@ -191,7 +192,7 @@ export function LabelsPage() {
                   <>
                     <label className="field-row center">
                       <span className="field-label">Start at</span>
-                      <span className="start-code"><span className="mono">WT-</span><input type="number" inputMode="numeric" min={1} value={startText} onChange={(e) => typeStart(e.target.value)} aria-label="First code to reprint" /></span>
+                      <span className="start-code"><span className="mono">WT-</span><input inputMode="numeric" maxLength={6} value={startText} onChange={(e) => typeStart(e.target.value.replace(/\D/g, ''))} onBlur={() => start && setStartText(String(start).padStart(3, '0'))} aria-label="First code to reprint" /></span>
                     </label>
                     {howMany}
                   </>
