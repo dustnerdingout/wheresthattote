@@ -156,10 +156,11 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1
 
 .empty { text-align: center; padding: 40px 8px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .logo-header { display: block; line-height: 0; }
-.logo-header img { height: 22px; width: auto; }
+.logo-header img { height: 32px; width: auto; }
 .logo-dark, [data-theme=dark] .logo-light { display: none; }
 [data-theme=dark] .logo-dark { display: block; }
-.logo-mark { height: 120px; width: auto; margin-bottom: 8px; }
+.logo-mark { display: block; margin-bottom: 8px; }
+.logo-mark img { height: 100px; width: auto; }
 .empty h1 { font-size: 26px; font-weight: 700; }
 .empty h2 { font-size: 18px; font-weight: 600; }
 .empty p { color: var(--mute); max-width: 36ch; }
