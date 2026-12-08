@@ -1,11 +1,17 @@
 /**
- * Where's That Tote logo (brand/wheres-that-tote.png).
- * In dark mode a white outline keeps the dark tote visible, like a sticker.
+ * Where's That Tote logo. Masters in brand/: wordmark-on-light.png, wordmark-on-dark.png,
+ * tote-mark.png, all cut from brand/wheres-that-tote-scene.webp.
+ * The header wordmark swaps to the light-lettered version in the dark theme.
  */
 export function Logo() {
-  return <img className="logo-img logo-header" src="/logo-sm.webp" width={69} height={56} alt="Where's That Tote" />
+  return (
+    <span className="logo-header" role="img" aria-label="Where's That Tote">
+      <img className="logo-light" src="/wordmark.webp" width={223} height={22} alt="" />
+      <img className="logo-dark" src="/wordmark-dark.webp" width={223} height={22} alt="" />
+    </span>
+  )
 }
 
 export function LogoMark() {
-  return <img className="logo-img logo-mark" src="/logo.webp" width={196} height={160} alt="" />
+  return <img className="logo-mark" src="/tote.webp" width={208} height={120} alt="" />
 }

@@ -43,7 +43,6 @@
   --danger-soft: #3A2220;
   --mark: #5C2E14;
 }
-[data-theme=dark] .logo-img { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #fff); }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { min-width: 0; }
@@ -156,8 +155,11 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1
 .group + .add-row { margin-top: 10px; }
 
 .empty { text-align: center; padding: 40px 8px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.logo-header { height: 44px; width: auto; display: block; }
-.logo-mark { height: 140px; width: auto; margin-bottom: 4px; }
+.logo-header { display: block; line-height: 0; }
+.logo-header img { height: 22px; width: auto; }
+.logo-dark, [data-theme=dark] .logo-light { display: none; }
+[data-theme=dark] .logo-dark { display: block; }
+.logo-mark { height: 120px; width: auto; margin-bottom: 8px; }
 .empty h1 { font-size: 26px; font-weight: 700; }
 .empty h2 { font-size: 18px; font-weight: 600; }
 .empty p { color: var(--mute); max-width: 36ch; }

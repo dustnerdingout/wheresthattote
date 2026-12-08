@@ -10,7 +10,7 @@ export default defineConfig({
     ...(process.env.HTTPS === '1' ? [basicSsl()] : []),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.png', 'logo-sm.webp', 'logo.webp', 'icons/apple-touch-icon.png'],
+      includeAssets: ['favicon.png', 'wordmark.webp', 'wordmark-dark.webp', 'tote.webp', 'tote-sm.webp', 'icons/apple-touch-icon.png'],
       manifest: {
         name: "Where's That Tote",
         short_name: 'That Tote',

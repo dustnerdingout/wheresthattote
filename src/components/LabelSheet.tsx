@@ -47,7 +47,7 @@ function Label({ code, bin, size = '4x2' }: LabelData & { size?: LabelSize }) {
             <span className="label-line">Where</span>
           </>
         )}
-        {!small && <span className="label-foot"><img src="/logo-sm.webp" alt="" /> Scan to see what's inside</span>}
+        {!small && <span className="label-foot"><img src="/tote-sm.webp" alt="" /> Scan to see what's inside</span>}
       </div>
     </div>
   )
