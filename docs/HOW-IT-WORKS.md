@@ -72,7 +72,7 @@ There is no server. Everything lives in the phone's browser storage (IndexedDB).
 ### Shared and phone app
 | Folder | What it is |
 |---|---|
-| `shared/` | Code rules (WT-004), data types, time words. Used by the website AND the phone app, so labels work the same in both |
+| `shared/` | Code rules (WT-004), data types, time words, backup file format, contact email. Used by the website AND the phone app, so labels work the same in both |
 | `mobile/` | The phone app (Expo, React Native). See `mobile/README.md` to run it on your phone |
 
 ## 3. How data flows

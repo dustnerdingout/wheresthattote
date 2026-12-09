@@ -39,7 +39,7 @@ export async function loadAll() {
   const bins = (await db.getAllAsync<BinRow>('SELECT * FROM bins')).map(toBin)
   const items = (await db.getAllAsync<ItemRow>('SELECT * FROM items')).map(toItem)
   const meta = Object.fromEntries((await db.getAllAsync<{ key: string; value: string }>('SELECT * FROM meta')).map((m) => [m.key, m.value]))
-  return { bins, items, lastCode: Number(meta.lastCode) || 0 }
+  return { bins, items, lastCode: Number(meta.lastCode) || 0, lastBackupAt: Number(meta.lastBackupAt) || null }
 }
 
 /** Adds or replaces a bin. */
@@ -72,4 +72,15 @@ export async function remove(binIds: string[], itemIds: string[]) {
 /** Saves one setting, like lastCode. */
 export async function setMeta(key: string, value: string | number) {
   await db.runAsync('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', key, String(value))
+}
+
+/** Restore: swaps EVERYTHING for the backup's bins and items, all or nothing. */
+export async function replaceAll(bins: Bin[], items: Item[], lastCode: number) {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('DELETE FROM items')
+    await db.runAsync('DELETE FROM bins')
+    for (const b of bins) await putBin(b)
+    for (const i of items) await putItem(i)
+    await setMeta('lastCode', lastCode)
+  })
 }

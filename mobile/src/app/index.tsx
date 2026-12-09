@@ -12,7 +12,10 @@ import { Icon } from '../components/Icon'
 import { Qr } from '../components/Qr'
 import { BinForm } from '../components/BinForm'
 import { Btn, Chip, Sheet } from '../components/ui'
-import { clearSample, createBin, isSample, loadSample, nextCode, sortByCode, useStore } from '../lib/store'
+import { clearSample, createBin, isSample, loadSample, markBackedUp, nextCode, sortByCode, useStore } from '../lib/store'
+import { backupJson, backupName } from '../../../shared/backup'
+import { ago, backupDue } from '../../../shared/time'
+import { shareText } from '../lib/backup'
 import type { Bin, Item } from '../../../shared/types'
 import { C, MONO, R } from '../lib/theme'
 
@@ -50,6 +53,9 @@ export default function Home() {
       <ScrollView contentContainerStyle={[st.scroll, { paddingBottom: insets.bottom + 110 }]} keyboardShouldPersistTaps="handled">
         <View style={st.top}>
           <Image source={require('../../assets/logo.webp')} style={st.logo} resizeMode="contain" accessibilityLabel="Where's That Tote" />
+          <Pressable onPress={() => router.push('/menu')} style={st.iconBtn} accessibilityRole="button" accessibilityLabel="Your data: backup, restore, contact">
+            <Icon name="menu" />
+          </Pressable>
         </View>
         {!!error && <Text style={st.error}>{error}</Text>}
 
@@ -65,12 +71,12 @@ export default function Home() {
               {!!q && <Pressable onPress={() => setQ('')} style={st.clear} accessibilityRole="button" accessibilityLabel="Clear search"><Icon name="close" size={16} /></Pressable>}
             </View>
 
-            {!term && bins.some(isSample) && (
+            {!term && (bins.some(isSample) ? (
               <View style={st.sampleNote}>
                 <Text style={st.sampleText}>These are sample bins.</Text>
                 <Btn label="Clear samples" onPress={() => clearSample()} />
               </View>
-            )}
+            ) : <BackupNudge />)}
 
             {term ? <Results q={term} bins={bins} items={items} /> : (
               <>
@@ -199,6 +205,28 @@ function Empty({ onAdd }: { onAdd: () => void }) {
   )
 }
 
+/** The backup reminder: shows when backupDue (shared/time.ts) says it's time. */
+function BackupNudge() {
+  const s = useStore()
+  if (!s.bins.length) return null
+  const firstAt = Math.min(...s.bins.map((b) => b.createdAt))
+  const lastChangeAt = Math.max(...s.bins.map((b) => b.updatedAt), ...s.items.map((i) => i.updatedAt))
+  if (!backupDue(s.lastBackupAt, firstAt, lastChangeAt)) return null
+  return (
+    <View style={st.nudge}>
+      <Icon name="download" />
+      <View style={{ flex: 1, gap: 4 }}>
+        <Text style={st.nudgeTitle}>{s.lastBackupAt ? `Last backup ${ago(s.lastBackupAt)}` : 'Back up your bins'}</Text>
+        <Text style={st.muted}>Your list lives only on this phone. A backup file lets you restore it on a new one.</Text>
+        <Btn label="Back up now" kind="primary" style={{ alignSelf: 'flex-start', marginTop: 6 }} onPress={async () => {
+          await shareText(backupName(), backupJson({ bins: s.bins, items: s.items, lastCode: s.lastCode }), 'application/json', 'public.json')
+          await markBackedUp()
+        }} />
+      </View>
+    </View>
+  )
+}
+
 /** Top of the New bin sheet: the code and QR this bin will get. */
 function NewCode({ code }: { code: string }) {
   return (
@@ -212,7 +240,10 @@ function NewCode({ code }: { code: string }) {
 const st = StyleSheet.create({
   page: { flex: 1, backgroundColor: C.bg },
   scroll: { paddingHorizontal: 20 },
-  top: { minHeight: 52, justifyContent: 'center', marginBottom: 6 },
+  top: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
+  iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
+  nudge: { flexDirection: 'row', gap: 12, marginTop: 16, padding: 14, borderRadius: R, borderWidth: 1, borderColor: C.line },
+  nudgeTitle: { fontSize: 16, fontWeight: '600', color: C.ink },
   logo: { width: 198, height: 32 },
   error: { color: C.danger, marginVertical: 8 },
   title: { fontSize: 26, fontWeight: '700', color: C.ink, marginTop: 8 },

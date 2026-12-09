@@ -14,9 +14,9 @@ import { codeNumber, formatCode } from '../../../shared/codes'
 import { COLORS, type Bin, type Item } from '../../../shared/types'
 import * as db from './db'
 
-type State = { ready: boolean; error: string; bins: Bin[]; items: Item[]; lastCode: number }
+type State = { ready: boolean; error: string; bins: Bin[]; items: Item[]; lastCode: number; lastBackupAt: number | null }
 
-let state: State = { ready: false, error: '', bins: [], items: [], lastCode: 0 }
+let state: State = { ready: false, error: '', bins: [], items: [], lastCode: 0, lastBackupAt: null }
 const listeners = new Set<() => void>()
 
 // Change state and tell every screen to redraw.
@@ -132,6 +132,21 @@ export async function deleteItem(id: string): Promise<Item | null> {
 export async function restoreItem(item: Item) {
   set({ items: [...state.items, item] })
   await db.putItem(item)
+}
+
+/* ---------- backup and restore ---------- */
+
+/** Remember when the last backup was made. Clears the backup reminder on Home. */
+export async function markBackedUp() {
+  const now = Date.now()
+  set({ lastBackupAt: now })
+  await db.setMeta('lastBackupAt', now)
+}
+
+/** Restore: replaces every bin and item with a backup's. The menu keeps the old data for Undo. */
+export async function replaceAll(bins: Bin[], items: Item[], lastCode: number) {
+  set({ bins, items, lastCode })
+  await db.replaceAll(bins, items, lastCode)
 }
 
 /* ---------- sample data ---------- */

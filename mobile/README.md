@@ -25,6 +25,8 @@ Your Mac and phone must be on the same WiFi. If it won't connect, run `npx expo 
 | `src/app/index.tsx` | Home: list, search, empty state, New bin |
 | `src/app/b/[code].tsx` | One bin (`/b/WT-004`), blank label flow |
 | `src/app/scan.tsx` | Native scanner and type the code box |
+| `src/app/menu.tsx` | Your data: backup, restore, spreadsheet, contact |
+| `src/lib/backup.ts` | Saves files through the share sheet, opens the Files picker |
 | `src/lib/store.ts` | The brain: all actions, same rules as the website |
 | `src/lib/db.ts` | Saves to SQLite on the phone (`db.web.ts` is for browser previews) |
 | `src/lib/theme.ts` | Colors and sizes |
@@ -39,6 +41,6 @@ npm run typecheck
 
 ## Not built yet
 
-Label printing, backup and restore, the menu (Appearance, contact), labels opening the app (Universal Links), store builds.
+Label printing, dark mode (Appearance), labels opening the app (Universal Links), app icon, store builds.
 
 Docs: https://docs.expo.dev

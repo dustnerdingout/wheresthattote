@@ -6,8 +6,8 @@
 import type { Bin, Item } from '../../../shared/types'
 
 const KEY = 'wt-mobile-preview'
-type Data = { bins: Bin[]; items: Item[]; lastCode: number }
-const read = (): Data => JSON.parse(localStorage.getItem(KEY) || 'null') ?? { bins: [], items: [], lastCode: 0 }
+type Data = { bins: Bin[]; items: Item[]; lastCode: number; lastBackupAt: number | null }
+const read = (): Data => JSON.parse(localStorage.getItem(KEY) || 'null') ?? { bins: [], items: [], lastCode: 0, lastBackupAt: null }
 const write = (d: Data) => localStorage.setItem(KEY, JSON.stringify(d))
 
 export async function loadAll() {
@@ -34,5 +34,9 @@ export async function remove(binIds: string[], itemIds: string[]) {
 }
 
 export async function setMeta(key: string, value: string | number) {
-  if (key === 'lastCode') write({ ...read(), lastCode: Number(value) })
+  if (key === 'lastCode' || key === 'lastBackupAt') write({ ...read(), [key]: Number(value) })
+}
+
+export async function replaceAll(bins: Bin[], items: Item[], lastCode: number) {
+  write({ ...read(), bins, items, lastCode })
 }
