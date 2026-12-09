@@ -69,6 +69,12 @@ There is no server. Everything lives in the phone's browser storage (IndexedDB).
 | `public/` | Images and icons copied as is. `public/_redirects` and `_headers` are for Cloudflare Pages if you ever move |
 | `package.json` | The libraries used and the `npm run` commands |
 
+### Shared and phone app
+| Folder | What it is |
+|---|---|
+| `shared/` | Code rules (WT-004), data types, time words. Used by the website AND the phone app, so labels work the same in both |
+| `mobile/` | The phone app (Expo, React Native). See `mobile/README.md` to run it on your phone |
+
 ## 3. How data flows
 
 Example: you type "Extension cord" and tap Add on a bin page.

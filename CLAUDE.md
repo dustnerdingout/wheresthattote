@@ -108,6 +108,7 @@ meta   lastCode (highest code handed out, incl. printed blanks), lastBackupAt, i
 - Money: "Need supplies?" Amazon search links on the labels page (`src/lib/links.ts`, tag from `VITE_AMAZON_TAG`, disclosure shows only when a tag is set) and a tip jar row in Your data (`VITE_TIP_URL`, hidden when empty). No ads, ever.
 - Contact: "Email us" footer at the bottom of Home and a "Contact us" row in the menu, both `mailto:hello@wheresthattote.com` with a subject (`src/lib/contact.ts`, `src/components/Contact.tsx`)
 - Live: https://www.wheresthattote.com on Vercel (apex 308 redirects to www; backup wheresthattote.vercel.app). `VITE_APP_URL` must stay `https://www.wheresthattote.com` forever, since printed labels point there. Every push to `main` deploys. `public/_redirects` and `_headers` also make it work on Cloudflare Pages.
+- Phone app (started): Expo (React Native, SDK 58) in `mobile/`, Expo Router screens in `mobile/src/app` (Home, bin `/b/[code]`, scan), SQLite storage, native scanner and haptics. Shared rules in `shared/` (codes, types, time) are used by both the website (re-exported from `src/lib`) and the app. `.vercelignore` keeps `mobile/` out of the website deploy. Next: label printing, backup and restore, menu, Universal Links, store builds. Plan: marketing site at `/` in plain HTML, CSS and JS, web app moved under it with `/b/<code>` kept forever
 - Left: polish pass, VoiceOver check, Vercel Pro once money links are on (Hobby is non-commercial)
 
 ## v2 ideas (don't build yet)
