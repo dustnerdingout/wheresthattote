@@ -4,6 +4,7 @@
  *   b/[code].tsx   ->  one bin, like /b/WT-004 (same address as the website's labels)
  *   scan.tsx       ->  the scanner
  *   menu.tsx       ->  Your data: backup, restore, spreadsheet, contact
+ *   labels.tsx     ->  Print labels (blank or for bins), with the Amazon supply links
  * This file loads the saved data once and adds the toast area and safe areas (notch, home bar).
  */
 import { useEffect } from 'react'

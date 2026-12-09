@@ -23,25 +23,12 @@ import { LabelSheet, SingleLabel, type LabelData, type LabelSize } from '../comp
 import { highestCodeNumber, reserveThrough, sortByCode, useStore } from '../lib/store'
 import { saveFile } from '../lib/backup'
 import { Sheet } from '../components/Sheet'
+import { chunk, padCode, PER_SHEET } from '../../shared/labels'
 
 /** Phones (and home screen apps, where iPhone can't print) get a PDF for the share sheet instead. */
 const usePdf = () => window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(display-mode: standalone)').matches
 
-// Avery 5163 has 10 labels per sheet.
-/**
- * Code boxes work like an ATM amount: always 3 digits, new digits push in from the right.
- * Type 1 -> 001, then 5 -> 015. Leading zeros are dropped first, so 0015 can't happen.
- * Returns '' when there's no number yet (the box then shows its gray 000 placeholder).
- */
-const padCode = (raw: string) => {
-  const n = raw.replace(/\D/g, '').replace(/^0+/, '').slice(0, 6)
-  return n ? n.padStart(3, '0') : ''
-}
-
-const PER_SHEET = 10
 const code = formatCode
-// Split a list into groups of n: chunk([1,2,3], 2) -> [[1,2],[3]].
-const chunk = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n))
 
 export function LabelsPage() {
   const { ready, bins } = useStore()

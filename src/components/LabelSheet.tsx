@@ -5,10 +5,9 @@
  */
 import { Qr } from './Qr'
 import { binUrl } from '../lib/codes'
-import type { Bin } from '../lib/types'
+import type { LabelData, LabelSize } from '../../shared/labels'
 
-export type LabelData = { code: string; bin?: Bin }
-export type LabelSize = '4x2' | '2x1'
+export type { LabelData, LabelSize }
 
 /**
  * One US Letter page of 10 labels, 4 x 2 in, laid out to match Avery 5163.

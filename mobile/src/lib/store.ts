@@ -65,6 +65,14 @@ async function bumpLastCode(code: string) {
   }
 }
 
+/** Printing blank labels hands out their codes, so the next new bin skips them. */
+export async function reserveThrough(n: number) {
+  await bumpLastCode(formatCode(n))
+}
+
+/** The highest code handed out so far (bins or printed labels). The labels screen starts after it. */
+export const highestCodeNumber = highestCode
+
 /* ---------- bins ---------- */
 
 export type BinInput = Pick<Bin, 'name' | 'type' | 'location' | 'color' | 'notes'>

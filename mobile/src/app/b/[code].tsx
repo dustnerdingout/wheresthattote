@@ -69,6 +69,7 @@ export default function BinScreen() {
   function menu() {
     Alert.alert(bin!.name, undefined, [
       { text: 'Edit details', onPress: () => setEditing(true) },
+      { text: 'Print this label', onPress: () => router.push({ pathname: '/labels', params: { bins: bin!.id } }) },
       { text: 'Delete bin', style: 'destructive', onPress: remove },
       { text: 'Cancel', style: 'cancel' },
     ])

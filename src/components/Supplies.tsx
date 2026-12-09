@@ -2,6 +2,7 @@
 // rel="sponsored" tells search engines these are paid links. The disclosure only shows when a tag is set.
 import { Icon } from './Icon'
 import { hasAffiliate, supplies } from '../lib/links'
+import { AFFILIATE_NOTE } from '../../shared/labels'
 
 export function Supplies() {
   return (
@@ -15,7 +16,7 @@ export function Supplies() {
           </a>
         ))}
       </div>
-      {hasAffiliate && <p className="hint">As an Amazon Associate, Where's That Tote earns from qualifying purchases. It doesn't cost you anything extra.</p>}
+      {hasAffiliate && <p className="hint">{AFFILIATE_NOTE}</p>}
     </section>
   )
 }

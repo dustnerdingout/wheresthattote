@@ -44,3 +44,14 @@ npm run typecheck
 Label printing, dark mode (Appearance), labels opening the app (Universal Links), app icon, store builds.
 
 Docs: https://docs.expo.dev
+
+## Amazon supply links
+
+The labels screen shows "Need supplies?" Amazon links. To earn commission, add your Amazon Associates
+tag to a file named `.env` in this folder (the same tag as `VITE_AMAZON_TAG` on the website):
+
+```
+EXPO_PUBLIC_AMAZON_TAG=yourname-20
+```
+
+Restart `npx expo start` after changing it. Without a tag the links still work, they just don't earn.

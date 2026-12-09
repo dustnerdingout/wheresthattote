@@ -53,9 +53,16 @@ export default function Home() {
       <ScrollView contentContainerStyle={[st.scroll, { paddingBottom: insets.bottom + 110 }]} keyboardShouldPersistTaps="handled">
         <View style={st.top}>
           <Image source={require('../../assets/logo.webp')} style={st.logo} resizeMode="contain" accessibilityLabel="Where's That Tote" />
-          <Pressable onPress={() => router.push('/menu')} style={st.iconBtn} accessibilityRole="button" accessibilityLabel="Your data: backup, restore, contact">
-            <Icon name="menu" />
-          </Pressable>
+          <View style={st.topIcons}>
+            {bins.length > 0 && (
+              <Pressable onPress={() => router.push('/labels')} style={st.iconBtnPlain} accessibilityRole="button" accessibilityLabel="Print labels">
+                <Icon name="print" />
+              </Pressable>
+            )}
+            <Pressable onPress={() => router.push('/menu')} style={st.iconBtn} accessibilityRole="button" accessibilityLabel="Your data: backup, restore, contact">
+              <Icon name="menu" />
+            </Pressable>
+          </View>
         </View>
         {!!error && <Text style={st.error}>{error}</Text>}
 
@@ -198,6 +205,7 @@ function Empty({ onAdd }: { onAdd: () => void }) {
       <Text style={st.emptyText}>Stick a label on each bin. Scan one to name it and list what's inside. Later, scan it again or just search.</Text>
       <View style={st.stack}>
         <Btn label="Add a bin" icon="plus" kind="primary" big onPress={onAdd} />
+        <Btn label="Print your labels" icon="print" big onPress={() => router.push('/labels')} />
         <Btn label="I have labels, scan one" icon="scan" big onPress={() => router.push('/scan')} />
         <Pressable onPress={() => loadSample()} style={st.textBtn} accessibilityRole="button"><Text style={st.textBtnText}>Try it with sample bins</Text></Pressable>
       </View>
@@ -242,6 +250,8 @@ const st = StyleSheet.create({
   scroll: { paddingHorizontal: 20 },
   top: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
+  iconBtnPlain: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  topIcons: { flexDirection: 'row', alignItems: 'center' },
   nudge: { flexDirection: 'row', gap: 12, marginTop: 16, padding: 14, borderRadius: R, borderWidth: 1, borderColor: C.line },
   nudgeTitle: { fontSize: 16, fontWeight: '600', color: C.ink },
   logo: { width: 198, height: 32 },
