@@ -121,6 +121,7 @@ If both pass with no errors, it's safe to push. Every push to `main` goes live o
 | `VITE_APP_URL` | `https://www.wheresthattote.com`. **Never change it.** Printed labels point here | Labels point to the wrong site |
 | `VITE_AMAZON_TAG` | Your Amazon Associates tag | Links still work, no commission, no disclosure |
 | `VITE_TIP_URL` | Your Ko-fi link | Tip row is hidden |
+| `VITE_WAITLIST_URL` | Google Apps Script link for the app waitlist (setup: `tools/waitlist/README.md`) | Get the app links are hidden |
 
 After changing any of them, redeploy (Deployments > ... > Redeploy). They are baked in at build time.
 

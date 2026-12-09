@@ -2,10 +2,13 @@
  * Money links. Set these in Vercel (or .env.local), then redeploy:
  *   VITE_AMAZON_TAG  Amazon Associates tracking ID, like yourname-20
  *   VITE_TIP_URL     Buy Me a Coffee, Ko-fi, Stripe payment link, etc.
+ *   VITE_WAITLIST_URL  the Google Apps Script web app link for the "Get the app" waitlist
+ *                      (setup: tools/waitlist/README.md). Empty = the waitlist stays hidden.
  */
 // Both read once when the site is built. Changing them in Vercel needs a Redeploy to take effect.
 const TAG = (import.meta.env.VITE_AMAZON_TAG || '').trim()
 const TIP = (import.meta.env.VITE_TIP_URL || '').trim()
+const WAITLIST = (import.meta.env.VITE_WAITLIST_URL || '').trim()
 
 // An Amazon search link for q, with your tag added so purchases earn commission.
 const amazon = (q: string) =>
@@ -15,6 +18,8 @@ const amazon = (q: string) =>
 export const hasAffiliate = TAG.length > 0
 /** The tip link, but only if it starts with https:// (otherwise empty, and the tip row hides). */
 export const tipUrl = /^https:\/\//.test(TIP) ? TIP : ''
+/** The waitlist link, only if it's a Google Apps Script web app. Empty hides every "Get the app" link. */
+export const waitlistUrl = /^https:\/\/script\.google\.com\//.test(WAITLIST) ? WAITLIST : ''
 
 /** The "Need supplies?" list on the labels page (components/Supplies.tsx). Add or edit rows here. */
 export const supplies = [

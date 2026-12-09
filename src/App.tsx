@@ -17,6 +17,8 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import { Home } from './pages/Home'
 import { BinPage } from './pages/BinPage'
 import { LabelsPage } from './pages/LabelsPage'
+import { GetAppPage } from './pages/GetAppPage'
+import { PrivacyPage } from './pages/PrivacyPage'
 
 // The scanner is "lazy": its code (including the QR reading library) only downloads
 // when someone opens /scan. That keeps the first load of the app fast.
@@ -36,6 +38,8 @@ export default function App() {
       {/* Suspense shows a plain dark screen for the split second the scanner code is loading. */}
       <Route path="/scan" element={<Suspense fallback={<div className="scan" />}><ScanPage /></Suspense>} />
       <Route path="/labels" element={<LabelsPage />} />
+      <Route path="/get-the-app" element={<GetAppPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="*" element={<Home />} />
     </Routes>
     </main>

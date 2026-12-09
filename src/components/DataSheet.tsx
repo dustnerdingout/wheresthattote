@@ -20,7 +20,8 @@ import { backupFile, csvFile, readBackup, saveFile, type Backup } from '../lib/b
 import { useInstall } from '../lib/install'
 import { markBackedUp, replaceAll, useStore } from '../lib/store'
 import { ago } from '../lib/time'
-import { tipUrl } from '../lib/links'
+import { tipUrl, waitlistUrl } from '../lib/links'
+import { Link } from 'react-router-dom'
 import { contactHref } from '../lib/contact'
 import { useTheme, type ThemePref } from '../lib/theme'
 
@@ -128,10 +129,20 @@ export function DataSheet({ onClose }: { onClose: () => void }) {
         </div>
       )}
       <div className="list menu">
+        {waitlistUrl && (
+          <Link className="menu-row" to="/get-the-app?from=menu" onClick={onClose}>
+            <span className="menu-icon"><Icon name="phone" /></span>
+            <span className="row-main"><b>Get the phone app</b><small>Coming to iPhone and Android</small></span>
+          </Link>
+        )}
         <a className="menu-row" href={contactHref}>
           <span className="menu-icon"><Icon name="mail" /></span>
           <span className="row-main"><b>Contact us</b><small>Feature broken? Feature request? Or just want to say hi? Email us.</small></span>
         </a>
+        <Link className="menu-row" to="/privacy" onClick={onClose}>
+          <span className="menu-icon"><Icon name="shield" /></span>
+          <span className="row-main"><b>Privacy policy</b><small>Your bins never leave your device</small></span>
+        </Link>
       </div>
       <fieldset className="appearance">
         <legend>Appearance</legend>
