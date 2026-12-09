@@ -7,7 +7,7 @@
  * and if iPhone won't ask again it explains how to turn it on in Settings.
  */
 import { useRef, useState } from 'react'
-import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { router } from 'expo-router'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -53,8 +53,10 @@ export default function Scan() {
   }
 
   const granted = perm?.granted
+  // KeyboardAvoidingView lifts the "Label won't scan?" box above the number pad, so Open stays visible.
+  // The number pad has no Enter or Done key: tapping anywhere on the camera closes it.
   return (
-    <View style={st.page}>
+    <KeyboardAvoidingView style={st.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {granted && (
         <CameraView style={StyleSheet.absoluteFill} facing="back" enableTorch={torch}
           barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
@@ -71,7 +73,7 @@ export default function Scan() {
         ) : <View style={{ width: 44 }} />}
       </View>
 
-      <View style={st.mid} pointerEvents="box-none">
+      <Pressable style={st.mid} onPress={Keyboard.dismiss} accessible={false}>
         {granted ? (
           <>
             <View style={st.finder} />
@@ -85,19 +87,20 @@ export default function Scan() {
             <Btn label={perm.canAskAgain ? 'Allow camera' : 'Open Settings'} kind="primary" onPress={() => (perm.canAskAgain ? ask() : Linking.openSettings())} style={{ marginTop: 12 }} />
           </>
         ) : null}
-      </View>
+      </Pressable>
 
       <View style={[st.sheet, { paddingBottom: insets.bottom + 16 }]}>
         <Text style={st.sheetLabel}>Label won't scan?</Text>
         <View style={st.row}>
           <View style={st.codeBox}>
             <Text style={st.prefix}>WT-</Text>
-            <TextInput style={st.codeInput} value={typed} onChangeText={typeCode} placeholder="000" placeholderTextColor={C.mute} keyboardType="number-pad" accessibilityLabel="Type the code" />
+            <TextInput style={st.codeInput} value={typed} onChangeText={typeCode} placeholder="000" placeholderTextColor={C.mute} keyboardType="number-pad" accessibilityLabel="Type the code"
+              returnKeyType="go" onSubmitEditing={() => typed && open(formatCode(parseInt(typed, 10)))} />
           </View>
           <Btn label="Open" kind="primary" disabled={!typed} onPress={() => open(formatCode(parseInt(typed, 10)))} />
         </View>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   )
 }
 

@@ -154,7 +154,7 @@ export default function Labels() {
 
   return (
     <View style={[st.page, { paddingTop: insets.top }]}>
-      <ScrollView contentContainerStyle={[st.scroll, { paddingBottom: insets.bottom + 100 }]} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[st.scroll, { paddingBottom: insets.bottom + 100 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         <Pressable style={st.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button">
           <Icon name="back" size={18} /><Text style={st.backText}>All storage</Text>
         </Pressable>
