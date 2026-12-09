@@ -6,8 +6,8 @@
  * If the camera never starts: the person said no. The screen offers a button to ask again,
  * and if iPhone won't ask again it explains how to turn it on in Settings.
  */
-import { useRef, useState } from 'react'
-import { Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { Keyboard, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { router } from 'expo-router'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -25,6 +25,14 @@ export default function Scan() {
   const [typed, setTyped] = useState('')
   const done = useRef(false) // stops a second scan firing while we leave the screen
   const lastMiss = useRef(0)
+  // How tall the number pad is right now (0 when it's closed). The code box sits on top of it.
+  const [kb, setKb] = useState(0)
+  useEffect(() => {
+    const ios = Platform.OS === 'ios'
+    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (e) => setKb(e.endCoordinates.height))
+    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setKb(0))
+    return () => { show.remove(); hide.remove() }
+  }, [])
 
   function open(code: string) {
     done.current = true
@@ -53,10 +61,10 @@ export default function Scan() {
   }
 
   const granted = perm?.granted
-  // KeyboardAvoidingView lifts the "Label won't scan?" box above the number pad, so Open stays visible.
-  // The number pad has no Enter or Done key: tapping anywhere on the camera closes it.
+  // When the number pad opens, the "Label won't scan?" box moves up by its height (kb), so Open stays visible.
+  // The number pad has no Enter key, so there's a Done button, and tapping the camera closes it too.
   return (
-    <KeyboardAvoidingView style={st.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <View style={st.page}>
       {granted && (
         <CameraView style={StyleSheet.absoluteFill} facing="back" enableTorch={torch}
           barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
@@ -89,8 +97,15 @@ export default function Scan() {
         ) : null}
       </Pressable>
 
-      <View style={[st.sheet, { paddingBottom: insets.bottom + 16 }]}>
-        <Text style={st.sheetLabel}>Label won't scan?</Text>
+      <View style={[st.sheet, { paddingBottom: kb ? 16 : insets.bottom + 16, marginBottom: Platform.OS === 'ios' ? kb : 0 }]}>
+        <View style={st.sheetHead}>
+          <Text style={st.sheetLabel}>Label won't scan?</Text>
+          {kb > 0 && (
+            <Pressable onPress={Keyboard.dismiss} style={st.done} accessibilityRole="button" accessibilityLabel="Close number pad">
+              <Text style={st.doneText}>Done</Text>
+            </Pressable>
+          )}
+        </View>
         <View style={st.row}>
           <View style={st.codeBox}>
             <Text style={st.prefix}>WT-</Text>
@@ -100,7 +115,7 @@ export default function Scan() {
           <Btn label="Open" kind="primary" disabled={!typed} onPress={() => open(formatCode(parseInt(typed, 10)))} />
         </View>
       </View>
-    </KeyboardAvoidingView>
+    </View>
   )
 }
 
@@ -115,6 +130,9 @@ const st = StyleSheet.create({
   midTitle: { color: '#fff', fontSize: 20, fontWeight: '700', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 6 },
   midText: { color: '#fff', fontSize: 15, textAlign: 'center', lineHeight: 21, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 6 },
   sheet: { backgroundColor: C.bg, borderTopLeftRadius: 12, borderTopRightRadius: 12, padding: 20, gap: 8 },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 24 },
+  done: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center', marginVertical: -10 },
+  doneText: { color: C.accent, fontSize: 16, fontWeight: '600' },
   sheetLabel: { fontSize: 14, fontWeight: '600', color: C.ink },
   row: { flexDirection: 'row', gap: 8 },
   codeBox: { flex: 1, flexDirection: 'row', alignItems: 'center', height: 44, borderWidth: 1, borderColor: C.lineStrong, borderRadius: R, paddingHorizontal: 12 },
